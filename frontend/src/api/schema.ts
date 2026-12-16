@@ -148,6 +148,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/integrations/repairers/{repairerId}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["receiveRepairerMessage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/messages/{messageId}/retry": {
         parameters: {
             query?: never;
@@ -277,6 +293,11 @@ export interface components {
             receivedAt: string;
             repairer: components["schemas"]["RepairerResponse"];
         };
+        InboundMessageRequest: {
+            body: string;
+            claimNumber: string;
+            revisedEstimate: components["schemas"]["RevisedEstimateRequest"] | null;
+        };
         IncidentResponse: {
             /** Format: date */
             date: string;
@@ -344,6 +365,10 @@ export interface components {
             /** Format: int64 */
             id: number;
             name: string;
+        };
+        RevisedEstimateRequest: {
+            amount: string;
+            currency: string;
         };
         StageCount: {
             /** Format: int64 */
@@ -683,6 +708,32 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ClaimDetailResponse"];
+                };
+            };
+        };
+    };
+    receiveRepairerMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                repairerId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InboundMessageRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResponse"];
                 };
             };
         };

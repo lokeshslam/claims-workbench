@@ -489,6 +489,43 @@
         "tags" : [ "claim-controller" ]
       }
     },
+    "/api/v1/integrations/repairers/{repairerId}/messages" : {
+      "post" : {
+        "operationId" : "receiveRepairerMessage",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "repairerId",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/InboundMessageRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MessageResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "repairer-integration-controller" ]
+      }
+    },
     "/api/v1/messages/{messageId}/retry" : {
       "post" : {
         "operationId" : "retryMessage",
@@ -829,6 +866,29 @@
         },
         "required" : [ "amount", "description", "id", "receivedAt", "repairer" ]
       },
+      "InboundMessageRequest" : {
+        "type" : "object",
+        "properties" : {
+          "body" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 0
+          },
+          "claimNumber" : {
+            "type" : "string",
+            "maxLength" : 40,
+            "minLength" : 0
+          },
+          "revisedEstimate" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/RevisedEstimateRequest"
+            }, {
+              "type" : "null"
+            } ]
+          }
+        },
+        "required" : [ "body", "claimNumber", "revisedEstimate" ]
+      },
       "IncidentResponse" : {
         "type" : "object",
         "properties" : {
@@ -1022,6 +1082,22 @@
           }
         },
         "required" : [ "city", "id", "name" ]
+      },
+      "RevisedEstimateRequest" : {
+        "type" : "object",
+        "properties" : {
+          "amount" : {
+            "type" : "string",
+            "minLength" : 1,
+            "pattern" : "\\d{1,12}(\\.\\d{1,2})?"
+          },
+          "currency" : {
+            "type" : "string",
+            "minLength" : 1,
+            "pattern" : "[A-Z]{3}"
+          }
+        },
+        "required" : [ "amount", "currency" ]
       },
       "StageCount" : {
         "type" : "object",

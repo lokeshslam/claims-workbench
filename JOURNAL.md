@@ -748,6 +748,26 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 - **Deviations from the plan:** the write-before-lookup moved from the sender into the queue, and part of Task 5's real-app check was done now.
 - **Why (my reasoning):** _…_
 
+### 56. Replies from the repairer
+- **Asked:** commit Task 2 and start Task 3.
+- **AI did:**
+  - Wrote 6 tests first. All 6 failed, because nothing was mapped yet. The two not-found tests check the error text, so Spring's own 404 couldn't pass them.
+  - **Claims module:** `RepairEstimateService` saves a revised estimate for other modules, and refuses one in a different currency from the claim (`CURRENCY_MISMATCH`).
+  - **Messaging module:** `POST /api/v1/integrations/repairers/{repairerId}/messages`.
+    - It takes no adjuster header: the repairer's system calls it.
+    - **Refusals:** an unknown repairer or claim number gives 404, and a claim assigned to a different repairer gives 422 `WRONG_REPAIRER`.
+    - **A reply with a revised estimate:** the estimate is saved in the same transaction as the reply, so a refused estimate stores nothing. A test checks this.
+  - Regenerated the contract (additions only) and added `WRONG_REPAIRER` to design.md.
+- **Result:** all 6 passed on the first run, along with the 15 earlier messaging tests. Backend 138 tests, as the plan predicted; frontend build clean.
+- **Checked against the real app:**
+  - **Wrong repairer:** Coastal Motors replying on MC-2026-0009 is refused with `WRONG_REPAIRER`, explained by name.
+  - **Unknown claim number:** 404.
+  - **An SGD estimate on an INR claim** gets `CURRENCY_MISMATCH`, and nothing is stored.
+  - **A plain reply** from Western Express Garage appears in MC-2026-0009's thread, after the message sent there in entry 55.
+  - **Not tried here:** the revised-estimate path changes a claim's warnings, so it was left for Task 5's planned check.
+- **Deviations from the plan:** none.
+- **Why (my reasoning):** _…_
+
 ---
 
 ## Reflection: AI's effect on pace and quality (to write at the end)

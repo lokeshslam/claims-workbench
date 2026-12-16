@@ -1,6 +1,7 @@
 package com.protectyou.workbench.messaging;
 
 import java.time.Clock;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -12,6 +13,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.protectyou.workbench.claims.ClaimDirectory;
 import com.protectyou.workbench.claims.ClaimReference;
+import com.protectyou.workbench.claims.RepairEstimateService;
+import com.protectyou.workbench.shared.Money;
 import com.protectyou.workbench.shared.adjuster.Adjuster;
 import com.protectyou.workbench.shared.adjuster.AdjusterRepository;
 import com.protectyou.workbench.shared.adjuster.CurrentAdjuster;
@@ -29,15 +32,17 @@ public class MessageService {
 	private final ClaimDirectory claims;
 	private final AdjusterRepository adjusters;
 	private final RepairerRepository repairers;
+	private final RepairEstimateService estimates;
 	private final Clock clock;
 
 	MessageService(RepairerMessageRepository messages, MessageQueue queue, ClaimDirectory claims,
-			AdjusterRepository adjusters, RepairerRepository repairers, Clock clock) {
+			AdjusterRepository adjusters, RepairerRepository repairers, RepairEstimateService estimates, Clock clock) {
 		this.messages = messages;
 		this.queue = queue;
 		this.claims = claims;
 		this.adjusters = adjusters;
 		this.repairers = repairers;
+		this.estimates = estimates;
 		this.clock = clock;
 	}
 
@@ -76,6 +81,28 @@ public class MessageService {
 		}
 		message.requeue(clock.instant());
 		return view(message);
+	}
+
+	/**
+	 * Stores a reply from the claim's repairer. A revised estimate in it is saved in the same transaction, so a
+	 * refused estimate stores nothing.
+	 */
+	@Transactional
+	public MessageResponse receive(long repairerId, InboundMessageRequest request) {
+		Repairer repairer = repairers.findById(repairerId).orElseThrow(() -> new NotFoundException("repairer", repairerId));
+		ClaimReference claim = claims.findByNumber(request.claimNumber())
+				.orElseThrow(() -> new NotFoundException("No claim with number " + request.claimNumber()));
+		if (!Objects.equals(claim.repairerId(), repairerId)) {
+			throw new RuleViolationException("WRONG_REPAIRER",
+					repairer.getName() + " is not the repairer on claim " + claim.number());
+		}
+		Instant now = clock.instant();
+		String body = request.body().strip();
+		if (request.revisedEstimate() != null) {
+			Money amount = Money.of(request.revisedEstimate().amount(), request.revisedEstimate().currency());
+			estimates.record(claim.id(), repairerId, amount, body, now);
+		}
+		return view(messages.save(RepairerMessage.inbound(claim.id(), repairerId, body, now)));
 	}
 
 	MessageResponse view(RepairerMessage message) {

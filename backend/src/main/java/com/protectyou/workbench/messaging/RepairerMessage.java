@@ -53,6 +53,17 @@ public class RepairerMessage {
 	protected RepairerMessage() {
 	}
 
+	static RepairerMessage inbound(long claimId, long repairerId, String body, Instant now) {
+		RepairerMessage message = new RepairerMessage();
+		message.claimId = claimId;
+		message.repairerId = repairerId;
+		message.direction = MessageDirection.INBOUND;
+		message.body = body;
+		message.status = DeliveryStatus.RECEIVED;
+		message.createdAt = now;
+		return message;
+	}
+
 	void markDelivered(Instant now) {
 		attempts++;
 		status = DeliveryStatus.DELIVERED;

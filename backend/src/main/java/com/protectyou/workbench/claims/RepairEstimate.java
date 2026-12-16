@@ -33,6 +33,14 @@ public class RepairEstimate {
 	protected RepairEstimate() {
 	}
 
+	RepairEstimate(long claimId, long repairerId, BigDecimal amount, String description, Instant receivedAt) {
+		this.claimId = claimId;
+		this.repairerId = repairerId;
+		this.amount = amount;
+		this.description = description;
+		this.receivedAt = receivedAt;
+	}
+
 	public Money amountIn(String currency) {
 		return new Money(amount, currency);
 	}

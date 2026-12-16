@@ -8,6 +8,11 @@ public final class NotFoundException extends ApiException {
 		super("No " + thing + " with id " + id);
 	}
 
+	/** For lookups by something other than an id, for example a claim number. */
+	public NotFoundException(String detail) {
+		super(detail);
+	}
+
 	@Override
 	public HttpStatus status() {
 		return HttpStatus.NOT_FOUND;

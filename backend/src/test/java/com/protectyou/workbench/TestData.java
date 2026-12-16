@@ -50,6 +50,10 @@ public class TestData {
 				spec.claimant, spec.incidentDate, spec.lossType, spec.reportedAt, spec.reserve, spec.paid, spec.updatedBy);
 	}
 
+	public String claimNumber(long claimId) {
+		return jdbc.queryForObject("select number from claim where id = ?", String.class, claimId);
+	}
+
 	public void estimate(long claimId, long repairerId, String amount, String receivedAt) {
 		jdbc.update("""
 				insert into repair_estimate (claim_id, repairer_id, amount, description, received_at)
