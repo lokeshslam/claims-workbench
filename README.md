@@ -26,6 +26,8 @@ npm run dev
 
 Open http://localhost:5173.
 
+`./mvnw spring-boot:run` uses the `local` profile, which loads sample data: 3 adjusters, 6 repairers and 25 claims across six markets. The demo claim is **MC-2026-0012** (adjuster Ananya Rao). To reset the data, run `docker compose down -v` and start again.
+
 If port 5434 is taken, choose another and pass it to both steps:
 
 ```bash

@@ -1,0 +1,74 @@
+package com.protectyou.workbench;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Map;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.ActiveProfiles;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/** Loads the sample data the way a local run does, so a broken seed file fails the build. */
+@IntegrationTest
+@ActiveProfiles("local")
+class SampleDataTest {
+
+	@Autowired
+	JdbcTemplate jdbc;
+
+	@Test
+	void loadsTheSampleDataSet() {
+		assertThat(count("adjuster")).isEqualTo(3);
+		assertThat(count("repairer")).isEqualTo(6);
+		assertThat(count("policy")).isEqualTo(25);
+		assertThat(count("claim")).isEqualTo(25);
+	}
+
+	@Test
+	void coversEveryStageMarketAndCurrency() {
+		assertThat(distinct("status")).containsExactlyInAnyOrder(
+				"OPEN", "UNDER_REVIEW", "AWAITING_INFO", "APPROVED", "DECLINED", "SETTLED", "CLOSED");
+		assertThat(distinct("market")).containsExactlyInAnyOrder(
+				"IN_NORTH", "IN_SOUTH", "IN_EAST", "IN_WEST", "SG", "AE");
+		assertThat(distinct("currency")).containsExactlyInAnyOrder("INR", "SGD", "AED");
+	}
+
+	@Test
+	void includesTheDemoClaimWithAnEstimateAboveItsReserve() {
+		Map<String, Object> demo = jdbc.queryForMap("""
+				select c.status, c.reserve_amount, a.name as adjuster,
+				       (select e.amount from repair_estimate e where e.claim_id = c.id
+				        order by e.received_at desc limit 1) as latest_estimate
+				from claim c join adjuster a on a.id = c.assigned_adjuster_id
+				where c.number = 'MC-2026-0012'""");
+
+		assertThat(demo.get("status")).isEqualTo("UNDER_REVIEW");
+		assertThat(demo.get("adjuster")).isEqualTo("Ananya Rao");
+		assertThat((BigDecimal) demo.get("reserve_amount")).isEqualByComparingTo("70000");
+		assertThat((BigDecimal) demo.get("latest_estimate")).isEqualByComparingTo("85000");
+	}
+
+	@Test
+	void continuesIdsAfterTheSampleRows() {
+		Long nextClaimId = jdbc.queryForObject("""
+				insert into claim (number, type, status, market, currency, policy_id, assigned_adjuster_id,
+				  claimant_name, incident_date, incident_location, loss_type, incident_description, reported_at)
+				values ('MC-TEST-0001', 'MOTOR', 'OPEN', 'IN_NORTH', 'INR', 1, 1,
+				  'Test Claimant', current_date, 'Test', 'OWN_DAMAGE', 'Test', now())
+				returning id""", Long.class);
+
+		assertThat(nextClaimId).isGreaterThan(25L);
+	}
+
+	private int count(String table) {
+		return jdbc.queryForObject("select count(*) from " + table, Integer.class);
+	}
+
+	private List<String> distinct(String claimColumn) {
+		return jdbc.queryForList("select distinct " + claimColumn + " from claim", String.class)
+				.stream().map(String::trim).toList();
+	}
+}
