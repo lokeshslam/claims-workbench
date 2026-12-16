@@ -550,6 +550,19 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 - **Deviations from the plan:** none. The scripted chain on claim 2 is an extra.
 - **Time spent on slice 5:** _…_
 
+### 46. Suggested payment only while Approved
+- **Asked:** restrict `payable` to Approved claims, following the AI's observation in entry 45.
+- **AI did:**
+  - Checked first which tests depended on `payable`:
+    - one on an Approved claim: still valid
+    - one on an Under review claim after an assessment: expected ₹80,000, which must now be null
+    - frontend: only the Settle dialog uses it, and only from Approved, so unaffected
+  - Wrote the tests first: a new one (a Settled claim with ₹5,000 outstanding suggests no payment) and the changed assertion. Both failed.
+  - Then the one-line rule in the shared `ClaimEvaluator`: suggest a payment only when the claim is Approved, which is the only time one can be made.
+  - Updated design.md.
+- **Result:** backend 97 tests. The contract didn't change, because `payable` was already nullable.
+- **Why (my reasoning):** _…_
+
 ---
 
 ## Reflection: AI's effect on pace and quality (to write at the end)

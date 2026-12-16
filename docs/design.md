@@ -225,7 +225,7 @@ All endpoints are under `/api/v1`. Every endpoint except `GET /adjusters` requir
 
 | Endpoint | Request | Returns |
 |---|---|---|
-| `GET /claims/{id}` | | Claim, incident, claimant, policy summary, money (reserve, paid, outstanding, potential, latest estimate, payable), warnings, allowed stages, version |
+| `GET /claims/{id}` | | Claim, incident, claimant, policy summary, money (reserve, paid, outstanding, potential, latest estimate, payable: the suggested settlement, only while Approved), warnings, allowed stages, version |
 | `GET /claims/{id}/history` | | Status changes, newest first. Assessments have their own panel (slice 5) |
 | `GET /claims/{id}/estimates` | | Repair estimates, newest first |
 | `POST /claims/{id}/transitions` | `{to, reason?, payment?: {amount, payee}, version}` | The updated claim |

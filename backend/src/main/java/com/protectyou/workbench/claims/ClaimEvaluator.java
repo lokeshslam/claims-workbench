@@ -47,7 +47,10 @@ class ClaimEvaluator {
 				assessments.hasApprovingAssessment(claim.getId()),
 				claim.reserve().isGreaterThan(zero),
 				exposure.outstanding().isGreaterThan(zero));
-		Money payable = assessments.payable(claim.getId(), policy.excess(), exposure.outstanding()).orElse(null);
+		// A payment is only suggested where it can be made: when settling an Approved claim.
+		Money payable = status == ClaimStatus.APPROVED
+				? assessments.payable(claim.getId(), policy.excess(), exposure.outstanding()).orElse(null)
+				: null;
 
 		return new ClaimEvaluation(policy, latestEstimate, warnings, exposure, facts,
 				ClaimLifecycle.options(status, facts), payable);

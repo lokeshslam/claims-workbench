@@ -15,6 +15,7 @@ import com.protectyou.workbench.TestData;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -60,7 +61,8 @@ class AssessmentApiTest {
 				.andExpect(status().isCreated())
 				.andExpect(jsonPath("$.version").value(1))
 				.andExpect(jsonPath("$.money.reserve.amount").value("85000.00"))
-				.andExpect(jsonPath("$.money.payable.amount").value("80000.00"))
+				// The payment suggestion appears once the claim is Approved, not while it is still under review.
+				.andExpect(jsonPath("$.money.payable").value(nullValue()))
 				.andExpect(jsonPath("$.warnings[*].code").value(contains("EXCESS_APPLIES")))
 				.andExpect(jsonPath("$.nextStages[1].to").value("APPROVED"))
 				.andExpect(jsonPath("$.nextStages[1].allowed").value(true));

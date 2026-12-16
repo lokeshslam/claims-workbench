@@ -117,6 +117,16 @@ class ClaimDetailApiTest {
 	}
 
 	@Test
+	void suggestsNoPaymentOnceTheClaimIsSettled() throws Exception {
+		long claimId = data.insert(data.claimFor(adjusterId).status("SETTLED").reserve("60000.00").paid("55000.00"));
+		data.assessment(claimId, "ACCEPT", 100, "60000.00", adjusterId);
+
+		getClaim(claimId)
+				.andExpect(jsonPath("$.money.outstanding.amount").value("5000.00"))
+				.andExpect(jsonPath("$.money.payable").value(nullValue()));
+	}
+
+	@Test
 	void listsEstimatesNewestFirst() throws Exception {
 		long claimId = data.insert(data.claimFor(adjusterId).repairer(repairerId));
 		data.estimate(claimId, repairerId, "62000.00", "2026-12-04T11:00:00+05:30");
