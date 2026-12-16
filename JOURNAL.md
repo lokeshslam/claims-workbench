@@ -464,6 +464,25 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 
 ---
 
+## 2026-12-16: slice 5, assessments
+
+### 41. Slice 5 plan
+- **Asked:** commit Task 4 and write the slice 5 plan.
+- **AI checked the two unknowns before planning around them:**
+  - The Mantine components the form needs (`SegmentedControl`, `NumberInput`, `Checkbox`) exist in the installed version.
+  - Hibernate can map the `text[]` column that lists acknowledged warnings. The AI ran a throwaway test on a scratch copy of the backend: the app started (schema validation passed) and a stored list read back correctly. The scratch copy was then deleted.
+- **AI proposed:** 4 tasks and 7 decisions, including:
+  - Assessments get their own endpoint and panel instead of being embedded in the claim.
+  - A new `WRONG_STAGE` error code.
+  - A Decline must have an approved amount of 0.
+  - The new reserve starts at the current reserve, with no calculated suggestion.
+  - Every assessment increases the claim version.
+  - The slice 4 conflict message becomes a component shared by both dialogs.
+- **I decided:** started Task 1 without changing any of the 7 decisions.
+- **Why (my reasoning):** _…_
+
+---
+
 ## Reflection: AI's effect on pace and quality (to write at the end)
 
 - Where AI saved the most time: _…_
