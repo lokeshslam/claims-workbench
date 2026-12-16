@@ -810,6 +810,32 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 - **Time spent on slice 7:** _…_
 - **Why (my reasoning):** _…_
 
+### 59. Slice 8 plan
+- **Asked:** commit Task 5 and write the slice 8 plan.
+- **AI read before planning:**
+  - design.md's documents rows, error codes and known gaps
+  - the roadmap's slice 8 section
+  - the existing `document` table (no sample documents)
+- **AI checked the unknowns before planning around them:**
+  - **Spring 7.1:** has `CONTENT_TOO_LARGE` (413), `UNSUPPORTED_MEDIA_TYPE` (415) and `isContentTooLarge()` in its test API. Its upload-size handler can be overridden, so Spring's own limit can answer with our `FILE_TOO_LARGE` code.
+  - **Mantine `FileInput`** works with the test library's upload helper.
+  - **Found a test-environment trap:** a file sent through `fetch` in the frontend tests reaches MSW named "blob", with its contents replaced by the text "undefined". jsdom's `File` isn't the one Node's `fetch` understands; real browsers aren't affected. So the planned upload test checks the form the app hands to `fetch`, and the real-app check uploads a real file.
+  - The AI ran these checks with throwaway tests and deleted them.
+- **AI corrected its own first draft:**
+  - It picked the category with the wrong role: existing tests treat Mantine's `Select` as a `combobox`.
+  - One assertion could have passed too early: the uploaded file's name also shows in the file picker, so it now looks for the name in a table cell.
+- **AI proposed:** 2 tasks (backend; panel with a real-app check) and 8 decisions, including:
+  - **File type:** taken from the file's first bytes, not its name or the type the browser declares.
+  - **Storage:** files are stored under generated names, so an uploaded name never becomes part of a path.
+  - **File and record stay in step:** a rolled-back upload deletes its file, and a failed file delete keeps its record.
+  - **One 10 MB setting,** shared by Spring's upload parser and the code check.
+  - **Downloads** go through `fetch` with the adjuster header, saved as a blob.
+  - **Delete** asks for confirmation.
+- **Time estimates:** the revised slice estimates now add up to about 6 h 20 min, over the brief's 5-hour hard cap (first estimate: 4 h 50 min). The AI updated the roadmap's total to say so. Separately, it fixed the roadmap's slice 3 row, which still read "Written before slice 3".
+- **Expected test counts:** backend 138 → 147, frontend 53 → 59. **Estimate:** 35 min.
+- **I decided:** build slice 8 as planned instead of cutting documents, and started Task 1 without changing any of the 8 decisions.
+- **Why (my reasoning):** _…_
+
 ---
 
 ## Reflection: AI's effect on pace and quality (to write at the end)
