@@ -1,4 +1,5 @@
 import { AppShell, Group, Text, Title } from '@mantine/core'
+import { AdjusterPicker } from './shared/AdjusterPicker'
 import { BackendStatus } from './shared/BackendStatus'
 
 export default function App() {
@@ -7,7 +8,10 @@ export default function App() {
       <AppShell.Header>
         <Group h="100%" px="md" justify="space-between">
           <Title order={3}>Claims Workbench</Title>
-          <BackendStatus />
+          <Group gap="lg">
+            <AdjusterPicker />
+            <BackendStatus />
+          </Group>
         </Group>
       </AppShell.Header>
       <AppShell.Main>
