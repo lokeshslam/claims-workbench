@@ -976,6 +976,38 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 
 ---
 
+## 2026-12-16: slice 10, UI polish
+
+### 65. UI review: design and plan
+- **Asked:** after using the app, I asked for these adjustments:
+  - name the app ProtectYou
+  - make the caseload's panel proper widgets
+  - add a left side menu
+  - asked whether the backend UP status is needed in the UI
+  - pointed out that the Stage multiselect looks odd with every stage selected
+- **AI did:**
+  - Used its brainstorming process and offered browser mockups for the visual questions; I accepted. The mockups were kept in the session's scratch folder, not the repository.
+  - Before drawing the widgets, read its data-visualisation guidance. Headline numbers should be stat tiles, not a chart, and status colours (red, green) must not be reused for stages.
+- **Options shown, and what I decided:**
+  - **Layout:** A, a slim header and a side menu of saved views (My caseload, All claims, Awaiting info, Ready to settle). The other options were a full-height dark sidebar, and a menu of recently opened claims.
+  - **Widgets:** B, clickable stage tiles that filter the list, plus Outstanding and Potential money tiles. The other options were number tiles with a coloured stage bar, and two compact cards.
+  - **Stage filter:** A, remove the Stage box, since the tiles became the stage filter. The other options were a compact "Stages: All ▾" checkbox button, and a pill box capped at "+5 more".
+  - **Backend status:** shown only when the backend is down, as a red bar. The other options were removing it entirely, and moving a small badge to the bottom of the menu.
+  - In each case I chose the option the AI recommended.
+- **AI added one detail when recording the design, and said so:** a menu item stays highlighted while searching, sorting or paging within its view; only the owner and stages decide it.
+- **Recorded:**
+  - design.md section 3 "Layout" now describes the result.
+  - The plan is `docs/plans/2026-12-16-slice-10-ui-polish.md`, in 2 tasks:
+    1. Name, menu and banner.
+    2. Stage tiles and money tiles.
+
+    It's frontend only. The frontend goes from 59 tests to 63, and the estimate is 35 min.
+  - The roadmap gains a slice 10 row, and its total of estimates is now about 7 h 10 min.
+- **I decided:** started Task 1 with the plan as written.
+- **Why (my reasoning):** _…_
+
+---
+
 ## Reflection: AI's effect on pace and quality (to write at the end)
 
 - Where AI saved the most time: _…_

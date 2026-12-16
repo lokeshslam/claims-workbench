@@ -162,6 +162,11 @@ PostgreSQL 18 in Docker: schema via Flyway migrations
   - `/claims` is the caseload. Filters, sort and page live in the URL.
   - `/claims/:id` is the claim page.
 - **Folders:** `src/api` (generated types, fetch client), `src/features/caseload`, `src/features/claim`, `src/shared`.
+- **Layout** (UI review after slice 9):
+  - The header shows the app's name, **ProtectYou**, and the "Working as" picker.
+  - A left menu lists saved views of the caseload: My caseload, All claims, Awaiting info, Ready to settle. A view is highlighted when the list shows its owner (Mine or All) and stages; search, type, sort and page don't change the highlight. On narrow screens the menu folds behind a menu button.
+  - **Caseload widgets:** one tile per stage with its count, with Declined and Closed greyed. Clicking a tile filters the list to that stage, and clicking it again returns to every active stage; this replaces the stage dropdown. Two money tiles, Outstanding and Potential, show a line per currency, never added together. Like the old strip, the tiles count the whole caseload (Mine or All) and ignore type and search.
+  - **Backend status:** there is no permanent badge. A red bar appears only while the health check fails, and goes away once the backend answers.
 - **Where state lives:**
   - Server data lives only in TanStack Query.
   - Filters and sort live in the URL.
