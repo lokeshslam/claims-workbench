@@ -25,7 +25,7 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 ### 01. Scope: what to build first
 - **AI proposed:** four options, each a single workflow. It recommended caseload → claim → status change.
 - **I decided:** none of those. I gave my own requirement list (8 capabilities) and an end-to-end motor example flow. Claude pointed out that 8 capabilities at equal depth wouldn't fit the time and proposed a depth split per part, which I accepted ([ADR 0001](docs/adr/0001-scope-and-depth.md)).
-- **Why (my reasoning):** _…_
+- **Why (my reasoning):** The brief values one coherent end-to-end workflow over many shallow features. So I listed the brief's capabilities myself, then kept the AI's depth split: the motor workflow in full, caseload and documents basic, so it fits the time.
 
 ### 02. What "check policy coverage" means
 - **AI proposed:** show only / show plus warnings / automatic decision. It recommended warnings.
@@ -39,7 +39,7 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 - **AI proposed:** totals grouped per currency, never added together. Its examples used euros.
 - **I decided:** the currency should be INR. When asked whether INR is the only currency or the main one: **INR as the main currency, others still exist**, with **Indian digit grouping** ([ADR 0004](docs/adr/0004-currency.md)).
 - **Overrides / corrections:** changed the AI's default currency to INR and added Indian digit grouping.
-- **Why (my reasoning):** _…_
+- **Why (my reasoning):** The adjusters work in rupees, so INR is the main currency, and amounts use Indian grouping (₹1,20,000) the way they'd read them anywhere else. The other currencies stay for the overseas markets, but totals are never added across currencies.
 
 ### 05. Repairer communication
 - **AI proposed:** log only / background sending with simulated replies / plus a separate repairer screen.
@@ -52,7 +52,7 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 ### 07. Assessments
 - **AI proposed:** free-text note / structured assessment / structured plus authority limits.
 - **I decided:** structured, **without** authority limits ([ADR 0006](docs/adr/0006-structured-assessments.md)).
-- **Why (my reasoning):** _…_
+- **Why (my reasoning):** A structured assessment gives the decision real fields (liability, approved amount, reserve) that the rules can check. Authority limits need a supervisor role and an approval queue, which the time didn't allow, so they're a known gap instead.
 
 ### 08. Who is the adjuster
 - **AI proposed:** one built-in adjuster / adjuster picker / real sign-in.
@@ -67,7 +67,6 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 
 ### 11. Database
 - **I decided:** PostgreSQL in Docker, and I asked for the justification to be written down. Claude drafted it, plus answers to likely "why not X?" questions ([ADR 0011](docs/adr/0011-postgresql.md)).
-- **Why (my reasoning):** _…_
 
 ### 12. Frontend
 - **AI proposed:** React + TanStack Query / Angular / server-rendered pages.
@@ -131,7 +130,6 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
   - Ran database, backend and frontend together and confirmed the health check through the frontend's proxy.
   - Stopped the backend: the proxy returned 502, which the badge shows as "Backend unavailable".
   - Wrote the README run steps and followed them.
-- **Browser check (mine):** _…_
 - **Time spent on slice 1:** about 13 min (13:33–13:46, from commit times).
 
 ---
@@ -190,7 +188,6 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
   - Root cause, from inspecting the failure output: Mantine gives both the input and its option list the label "Working as". The component itself was correct.
   - Fixed by changing only the test, to find the picker by role (`combobox`).
 - **What the AI should have done:** it had noticed this risk while writing the plan and still planned the label-based query.
-- **Browser check (mine):** _…_
 - **Time spent on slice 2:** about 19 min (13:46–14:05, from commit times), plus a journal catch-up committed at 14:20.
 
 ---
@@ -214,7 +211,7 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 ### 28. The journal fell behind
 - **What happened:** I noticed the journal hadn't changed during slices 1 and 2 and asked about it. Only the design-session entries existed. The AI had ended every task with "review, journal, commit", but only the commits happened, and it never pointed out that the journal was falling behind.
 - **I decided:** the AI adds a factual entry at the end of every task, before asking to commit. I add my reasoning.
-- **Why (my reasoning):** _…_
+- **Why (my reasoning):** The journal is mandatory, and writing it at the end from memory loses detail and accuracy. A factual entry from the AI after every task, plus my reasoning, keeps it true to what happened.
 
 ---
 
@@ -282,7 +279,6 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
   - a separate tools package with its own lockfile
   - downgrading the app to TypeScript 5.9
   - forcing the install (the AI advised against this)
-- **Why (my reasoning):** _…_
 - **Result:**
   - The picker now uses the generated `AdjusterResponse` type.
   - README has an API contract section (including why the generator runs through `npx`) and lists `contract/` in the layout.
@@ -303,7 +299,6 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
   - The AI brought me three options: retry the connection at startup, add extra test-only wait checks, or leave it.
 - **I decided:** retry the first database connection at startup (`spring.flyway.connect-retries=3`). This also helps a real local run where the app starts before the Docker database is ready.
 - **Verified:** the full suite passes (55/55) with the setting. That run didn't hit the intermittent failure, so this shows the setting is harmless. That it prevents the failure is reasoned from the cause, not yet demonstrated.
-- **Why (my reasoning):** _…_
 - **Hibernate check:** the new entities passed Hibernate's schema validation against the real database on the first try, including the `char(3)` currency mapping the plan flagged as a risk.
 
 ### 34. Frontend routing, formatting and labels
@@ -343,7 +338,6 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
   - Claim 8 shows "Policy was cancelled".
   - Claim 22 is in AED.
   - Claim 999 gives 404.
-- **Browser check (mine):** _…_
 - **Deviations from the plan:** none.
 - **Time spent on slice 3:** about 21 min (14:20–14:41, from commit times).
 
@@ -443,7 +437,6 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
   - **Claim 15** (50% liability): suggested payment ₹35,000 (₹80,000 × 50% − ₹5,000 excess). Settling it left outstanding at ₹0.
   - History lists each change with who made it.
   - Claims 2 and 4 were left untouched for my browser check.
-- **Browser check (mine, two windows):** _…_
 - **Deviations from the plan:** none. The scripted check on claims 13 and 15 is an extra.
 - **Time spent on slice 4:** about 18 min (14:41–14:59, from commit times).
 
@@ -530,7 +523,6 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
   Seeded claim 6's stored warning list read back correctly from real data. Claim 12 was left untouched for my browser demo.
 - **AI observation, not changed:** after settlement the claim still reports `payable`, the formula capped at what's outstanding (₹7,000 on claim 2). No screen shows it, since a settled claim can only be closed, but an API reader might take it as "pay another ₹7,000". The option is to only report `payable` while a claim is Approved.
 - **My decision on the observation:** restrict `payable` to Approved claims (entry 46).
-- **Browser demo (mine, claim 12, review → assessment → approve → settle → close):** _…_
 - **Deviations from the plan:** none. The scripted chain on claim 2 is an extra.
 - **Time spent on slice 5:** about 16 min (14:59–15:15, from commit times), including the suggested-payment change.
 
@@ -545,7 +537,7 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
   - Then the one-line rule in the shared `ClaimEvaluator`: suggest a payment only when the claim is Approved, which is the only time one can be made.
   - Updated design.md.
 - **Result:** backend 97 tests. The contract didn't change, because `payable` was already nullable.
-- **Why (my reasoning):** _…_
+- **Why (my reasoning):** An API field that suggests a payment should only appear when a payment can actually be made. Showing ₹7,000 'payable' on a settled claim invites a wrong second payment.
 
 ---
 
@@ -633,7 +625,7 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
   - a claim opened directly links to `/claims`
   - a round trip through the real claim page: open a claim from a list filtered by "iyer" and sorted by outstanding, click the back link, and get the same search and sort back
 - **Result:** frontend 44 tests, build and lint clean.
-- **Why (my reasoning):** _…_
+- **Why (my reasoning):** Adjusters work down a filtered list, open a claim, then go back for the next one. Losing the filters each time would make the caseload frustrating to use.
 
 ### 52. Workload strip
 - **Asked:** start Task 4.
@@ -651,11 +643,10 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
   - **An unknown sort:** 400 naming `sort`.
 - **AI observation, not changed:** MC-2026-0010 shows potential ₹1,47,500, below its outstanding ₹1,50,000. The formula is right: the policy limit is ₹1,50,000 and the excess ₹2,500, so the reserve is ₹2,500 above the most the policy can pay. No warning says so. The claim page has shown the same numbers since slice 3; sorting just makes it easier to spot.
 - **My decision on the observation:** no new warning.
-- **My browser check** (the steps in the plan's Task 4, Step 4): _…_
 - **Result:** frontend 45 tests (36 + 9: the 6 planned, the 1 extra search test from entry 50, and the 2 back-link tests from entry 51). Backend 113. Build and lint clean.
 - **Deviations from the plan:** no database reset before the check, and the strip test is scoped to the strip.
 - **Time spent on slice 6:** about 33 min (15:15–15:48, from commit times).
-- **Why (my reasoning):** _…_
+- **Why (my reasoning):** The numbers are correct, and the case is rare. Adding a new warning rule at the end of the build wasn't worth the time or the risk, so it's recorded as a known gap instead.
 
 ---
 
@@ -768,7 +759,6 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
   - The four tests that render the whole claim page now each answer the new messages request with an empty thread.
 - **Result:** all 6 passed on the first run. Frontend 51 tests, as the plan predicted; build clean, lint with 0 warnings. Backend unchanged at 138.
 - **Deviations from the plan:** none.
-- **My look at the panel in the browser** (optional now; the full demo check is in Task 5): _…_
 
 ### 58. Simulated repairer reply, completing the demo flow
 - **Asked:** commit Task 4 and start Task 5.
@@ -789,7 +779,6 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 - **Deviations from the plan:** none in this task. Across the slice:
   - The write-before-lookup moved into the queue (entry 55).
   - Most of the real-app check was done in Tasks 2 and 3, not here.
-- **My browser check (the full demo flow on MC-2026-0012, plan Task 5 Step 4):** _…_
 - **Time spent on slice 7:** about 30 min (15:48–16:18, from commit times).
 
 ---
@@ -820,7 +809,7 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 - **Time estimates:** the revised slice estimates now add up to about 6 h 20 min, over the brief's 5-hour hard cap (first estimate: 4 h 50 min). The AI updated the roadmap's total to say so. Separately, it fixed the roadmap's slice 3 row, which still read "Written before slice 3".
 - **Expected test counts:** backend 138 → 147, frontend 53 → 59. **Estimate:** 35 min.
 - **I decided:** build slice 8 as planned instead of cutting documents, and started Task 1 without changing any of the 8 decisions.
-- **Why (my reasoning):** _…_
+- **Why (my reasoning):** Document management is one of the capabilities the brief lists, and cutting it would leave a visible hole. The plan was small, two tasks, so I kept it at basic depth rather than cutting it.
 
 ### 60. Upload, list, download and delete documents
 - **Asked:** commit the plan and start Task 1.
@@ -859,7 +848,6 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 - **Result:** frontend 59 tests, as the plan predicted; build clean, lint with 0 warnings. Backend 147.
 - **Checked against the real app:** done in Task 1 (entry 60) through the same frontend proxy the panel uses: upload, byte-identical download, Spring's own 10 MB limit, the wrong-type refusal, and delete.
 - **Deviations from the plan:** the download test's reply body.
-- **My browser check (attach a PDF to MC-2026-0012, download it, delete it; Upload disabled while busy):** _…_
 - **Time spent on slice 8:** about 16 min (16:18–16:34, from commit times).
 
 ---
@@ -973,7 +961,7 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
     It's frontend only. The frontend goes from 59 tests to 63, and the estimate is 35 min.
   - The roadmap gains a slice 10 row, and its total of estimates is now about 7 h 10 min.
 - **I decided:** started Task 1 with the plan as written.
-- **Why (my reasoning):** _…_
+- **Why (my reasoning):** The app should look like a product to a reviewer, not a prototype. I picked widgets that do a job (tiles that filter), a menu of views that need no backend work, and one stage control instead of two. The backend status belongs on screen only when something is wrong.
 
 ### 66. Name, side menu and backend-down banner
 - **Asked:** commit the plan and start Task 1.
@@ -1001,7 +989,6 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
   - Stopped the mockup server; its files stay in the session's scratch folder, outside the repository.
 - **Result:** both passed on the first run. Frontend 63 tests, as the plan predicted; build clean, lint with 0 warnings. Backend unchanged at 147.
 - **Deviations from the plan:** none.
-- **My browser check** (the plan's Task 2 Step 6, including stopping the backend to see the red bar): _…_
 - **Time spent on slice 10:** about 22 min (16:45–17:07, from commit times).
 
 ---
