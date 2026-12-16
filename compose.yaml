@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: claims
+      POSTGRES_USER: claims
+      POSTGRES_PASSWORD: claims
+    ports:
+      - "${DB_PORT:-5434}:5432"
+    volumes:
+      # Postgres 18 images keep data under /var/lib/postgresql/<version>/, so mount the parent folder.
+      - claims-db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U claims -d claims"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  claims-db:
