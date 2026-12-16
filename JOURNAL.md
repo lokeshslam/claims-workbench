@@ -600,6 +600,23 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 - **Deviation from the plan:** the plan regenerated the API contract only in Task 2. But the new endpoint made the contract check fail (109 of 110), so this commit would have broken the build. The AI regenerated the contract and the frontend types in this task; both changes are additions only. The lesson: a task that changes the API regenerates the contract in the same task.
 - **Why (my reasoning):** _…_
 
+### 49. Workload totals, and SQL checked against Java
+- **Asked:** commit Task 1 and start Task 2.
+- **AI did:**
+  - Wrote 2 workload tests first: counts for every stage, and totals per currency with INR first and SGD on its own line. Both failed with 400 as predicted: "workload" was routed to the claim-by-id endpoint.
+  - Added the consistency test the plan called for. It compares the list's outstanding, potential and warning count with the claim page's, on all 25 sample claims. It passed straight away, so the SQL money rules already agreed with the Java ones. As the plan said, it's a guard against future drift, not a test-first test.
+  - Then `GET /api/v1/claims/workload`:
+    - counts per stage, with stages that have no claims filled in as 0, in lifecycle order
+    - totals per currency, summed in SQL and never added across currencies
+  - Regenerated the contract and frontend types; both changes are additions only.
+  - Updated design.md:
+    - section 3: the read-only exception to table ownership
+    - section 5: the fields each caseload row actually returns
+  - Ran the totals query read-only on my local database: Ananya has 11 INR claims (₹6,85,000 outstanding, ₹36,85,000 potential) and no other currency.
+- **Result:** backend 113 tests (110 + 3), as the plan predicted; frontend 36, build clean.
+- **Deviations from the plan:** none. (The contract had already been regenerated once, in Task 1.)
+- **Why (my reasoning):** _…_
+
 ---
 
 ## Reflection: AI's effect on pace and quality (to write at the end)

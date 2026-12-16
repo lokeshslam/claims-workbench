@@ -87,6 +87,28 @@ class SampleDataTest {
 		assertThat(nextClaimId).isGreaterThan(25L);
 	}
 
+	/** The caseload works out exposure in SQL and the claim page in Java (Exposure); they must agree. */
+	@Test
+	void caseloadAgreesWithTheClaimPageOnEverySampleClaim() throws Exception {
+		String page = mockMvc.perform(get("/api/v1/claims?assignedTo=all&size=100").header("X-Adjuster-Id", 1))
+				.andExpect(status().isOk())
+				.andReturn().getResponse().getContentAsString();
+		List<Map<String, Object>> rows = JsonPath.read(page, "$.items");
+		assertThat(rows).hasSize(25);
+
+		for (Map<String, Object> row : rows) {
+			String detail = mockMvc.perform(get("/api/v1/claims/{id}", row.get("id")).header("X-Adjuster-Id", 1))
+					.andReturn().getResponse().getContentAsString();
+			String claim = (String) row.get("number");
+			assertThat(JsonPath.<String>read(row, "$.outstanding.amount"))
+					.as("outstanding of %s", claim).isEqualTo(JsonPath.read(detail, "$.money.outstanding.amount"));
+			assertThat(JsonPath.<String>read(row, "$.potential.amount"))
+					.as("potential of %s", claim).isEqualTo(JsonPath.read(detail, "$.money.potential.amount"));
+			List<String> warnings = JsonPath.read(detail, "$.warnings[?(@.severity == 'WARNING')].code");
+			assertThat(row.get("warningCount")).as("warnings of %s", claim).isEqualTo(warnings.size());
+		}
+	}
+
 	private int count(String table) {
 		return jdbc.queryForObject("select count(*) from " + table, Integer.class);
 	}

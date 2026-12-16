@@ -1,10 +1,12 @@
 package com.protectyou.workbench.claims;
 
+import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
@@ -69,6 +71,34 @@ class CaseloadQuery {
 		MapSqlParameterSource params = new MapSqlParameterSource();
 		Long total = jdbc.queryForObject("select count(*) from claim c" + where(filter, params), params, Long.class);
 		return total == null ? 0 : total;
+	}
+
+	/** Claim count per stage; stages with no claims are missing. assigneeId null means everyone. */
+	Map<ClaimStatus, Long> statusCounts(Long assigneeId) {
+		MapSqlParameterSource params = new MapSqlParameterSource("assignee", assigneeId);
+		String where = assigneeId == null ? "" : " where c.assigned_adjuster_id = :assignee";
+		Map<ClaimStatus, Long> counts = new EnumMap<>(ClaimStatus.class);
+		jdbc.query("select c.status, count(*) as claims from claim c" + where + " group by c.status", params, rs -> {
+			counts.put(ClaimStatus.valueOf(rs.getString("status")), rs.getLong("claims"));
+		});
+		return counts;
+	}
+
+	record CurrencyTotalRow(String currency, long claims, BigDecimal outstanding, BigDecimal potential) {
+	}
+
+	/** Exposure totals per currency, INR first, then alphabetical. Never adds currencies together. */
+	List<CurrencyTotalRow> currencyTotals(Long assigneeId) {
+		MapSqlParameterSource params = new MapSqlParameterSource("assignee", assigneeId);
+		String where = assigneeId == null ? "" : " where c.assigned_adjuster_id = :assignee";
+		String sql = """
+				select c.currency, count(*) as claims, sum(%s) as outstanding, sum(%s) as potential
+				from claim c join policy p on p.id = c.policy_id
+				""".formatted(OUTSTANDING, POTENTIAL)
+				+ where
+				+ " group by c.currency order by case when c.currency = 'INR' then 0 else 1 end, c.currency";
+		return jdbc.query(sql, params, (rs, rowNum) -> new CurrencyTotalRow(rs.getString("currency").trim(),
+				rs.getLong("claims"), rs.getBigDecimal("outstanding"), rs.getBigDecimal("potential")));
 	}
 
 	/** Only the filters that are present become conditions, so no typed-null parameters reach Postgres. */

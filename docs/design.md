@@ -152,6 +152,7 @@ PostgreSQL 18 in Docker: schema via Flyway migrations
 
 - **Packages:** `com.protectyou.workbench.<module>`.
 - **Table ownership:** each module owns its tables. Other modules call its public service class, never its repositories.
+- **One exception, for read-only lists:** the caseload and workload queries (`CaseloadQuery`) join `claim`, `policy`, `adjuster` and `repair_estimate` directly, because sorting and totalling by exposure across all claims needs a single query. They never write. Their outstanding and potential expressions mirror `Exposure`; a test compares both on every sample claim.
 - **Coordination:** the claims module coordinates stage changes. It asks assessments for the current assessment and policies for the warnings.
 - **Adjusters (no real login):** the frontend sends `X-Adjuster-Id` with every request once an adjuster is chosen. Endpoints that act as an adjuster require it, and a missing or unknown id gets 401 `UNKNOWN_ADJUSTER` ([ADR 0008](adr/0008-adjuster-picker.md)). `GET /adjusters` does not, because the picker needs it before anyone is chosen. Any adjuster can act on any claim; access control is a known gap.
 
@@ -218,7 +219,7 @@ All endpoints are under `/api/v1`. Every endpoint except `GET /adjusters` requir
 | Endpoint | Returns |
 |---|---|
 | `GET /adjusters` | Adjusters, for the picker |
-| `GET /claims?assignedTo=me\|all&status=…&type=…&q=…&sort=<field>,<asc\|desc>&page=0&size=20` | A page of claim summaries: id, number, claimant name, type, status, incident date, age in days, outstanding, potential, currency, warning count. Sort fields: `age`, `outstanding`, `potential`, `incidentDate`. Default: `age,desc` (longest-waiting first) |
+| `GET /claims?assignedTo=me\|all&status=…&type=…&q=…&sort=<field>,<asc\|desc>&page=0&size=20` | A page of claim summaries: id, number, claimant name, type, status, incident date, age in days, assigned adjuster, outstanding and potential (each with its currency), warning count (Warnings only). Sort fields: `age`, `outstanding`, `potential`, `incidentDate`. Default: `age,desc` (longest-waiting first) |
 | `GET /claims/workload?assignedTo=me\|all` | Claim count per status, and outstanding and potential totals per currency |
 
 ### Claim

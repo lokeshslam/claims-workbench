@@ -46,6 +46,12 @@ class ClaimController {
 		return caseload.list(adjuster, assignedTo, status, type, q, sort, page, size);
 	}
 
+	/** A literal path, so Spring prefers it over /{claimId}. Ignores the list's filters (Mine or All only). */
+	@GetMapping("/workload")
+	WorkloadResponse getWorkload(CurrentAdjuster adjuster, @RequestParam(defaultValue = "me") String assignedTo) {
+		return caseload.workload(adjuster, assignedTo);
+	}
+
 	/** Method names become the contract's operationIds, so each one is unique across the API. */
 	@GetMapping("/{claimId}")
 	ClaimDetailResponse getClaim(@PathVariable long claimId, CurrentAdjuster adjuster) {

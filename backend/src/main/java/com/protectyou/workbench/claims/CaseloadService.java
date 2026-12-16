@@ -3,7 +3,9 @@ package com.protectyou.workbench.claims;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Duration;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -53,6 +55,20 @@ public class CaseloadService {
 		long total = query.count(filter);
 		List<ClaimSummaryResponse> items = query.page(filter).stream().map(this::summary).toList();
 		return new CaseloadPageResponse(items, page, size, total, (int) ((total + size - 1) / size));
+	}
+
+	public WorkloadResponse workload(CurrentAdjuster adjuster, String assignedTo) {
+		Long assigneeId = assignee(adjuster, assignedTo);
+		Map<ClaimStatus, Long> counts = query.statusCounts(assigneeId);
+		List<WorkloadResponse.StageCount> byStatus = Arrays.stream(ClaimStatus.values())
+				.map(status -> new WorkloadResponse.StageCount(status, counts.getOrDefault(status, 0L)))
+				.toList();
+		List<WorkloadResponse.CurrencyTotals> totals = query.currencyTotals(assigneeId).stream()
+				.map(row -> new WorkloadResponse.CurrencyTotals(row.currency(), row.claims(),
+						MoneyResponse.of(money(row.outstanding(), row.currency())),
+						MoneyResponse.of(money(row.potential(), row.currency()))))
+				.toList();
+		return new WorkloadResponse(byStatus, totals);
 	}
 
 	/** The adjuster whose claims to show, or null for everyone's. */

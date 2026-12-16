@@ -119,6 +119,42 @@
         "tags" : [ "claim-controller" ]
       }
     },
+    "/api/v1/claims/workload" : {
+      "get" : {
+        "operationId" : "getWorkload",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "assignedTo",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "me"
+          }
+        }, {
+          "description" : "The adjuster making the request (ADR 0008)",
+          "in" : "header",
+          "name" : "X-Adjuster-Id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WorkloadResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "claim-controller" ]
+      }
+    },
     "/api/v1/claims/{claimId}" : {
       "get" : {
         "operationId" : "getClaim",
@@ -624,6 +660,25 @@
         },
         "required" : [ "email", "name", "phone" ]
       },
+      "CurrencyTotals" : {
+        "type" : "object",
+        "properties" : {
+          "claims" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "outstanding" : {
+            "$ref" : "#/components/schemas/MoneyResponse"
+          },
+          "potential" : {
+            "$ref" : "#/components/schemas/MoneyResponse"
+          }
+        },
+        "required" : [ "claims", "currency", "outstanding", "potential" ]
+      },
       "EstimateResponse" : {
         "type" : "object",
         "properties" : {
@@ -784,6 +839,20 @@
         },
         "required" : [ "city", "id", "name" ]
       },
+      "StageCount" : {
+        "type" : "object",
+        "properties" : {
+          "count" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "OPEN", "UNDER_REVIEW", "AWAITING_INFO", "APPROVED", "DECLINED", "SETTLED", "CLOSED" ]
+          }
+        },
+        "required" : [ "count", "status" ]
+      },
       "StageOptionResponse" : {
         "type" : "object",
         "properties" : {
@@ -880,6 +949,24 @@
           }
         },
         "required" : [ "amount", "code", "message", "severity" ]
+      },
+      "WorkloadResponse" : {
+        "type" : "object",
+        "properties" : {
+          "byStatus" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/StageCount"
+            }
+          },
+          "totals" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CurrencyTotals"
+            }
+          }
+        },
+        "required" : [ "byStatus", "totals" ]
       }
     }
   }

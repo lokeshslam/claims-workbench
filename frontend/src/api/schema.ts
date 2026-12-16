@@ -36,6 +36,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/claims/workload": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getWorkload"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/claims/{claimId}": {
         parameters: {
             query?: never;
@@ -213,6 +229,13 @@ export interface components {
             name: string;
             phone: string | null;
         };
+        CurrencyTotals: {
+            /** Format: int64 */
+            claims: number;
+            currency: string;
+            outstanding: components["schemas"]["MoneyResponse"];
+            potential: components["schemas"]["MoneyResponse"];
+        };
         EstimateResponse: {
             amount: components["schemas"]["MoneyResponse"];
             description: string;
@@ -269,6 +292,12 @@ export interface components {
             id: number;
             name: string;
         };
+        StageCount: {
+            /** Format: int64 */
+            count: number;
+            /** @enum {string} */
+            status: "OPEN" | "UNDER_REVIEW" | "AWAITING_INFO" | "APPROVED" | "DECLINED" | "SETTLED" | "CLOSED";
+        };
         StageOptionResponse: {
             allowed: boolean;
             blockedReason: string | null;
@@ -301,6 +330,10 @@ export interface components {
             message: string;
             /** @enum {string} */
             severity: "WARNING" | "INFO";
+        };
+        WorkloadResponse: {
+            byStatus: components["schemas"]["StageCount"][];
+            totals: components["schemas"]["CurrencyTotals"][];
         };
     };
     responses: never;
@@ -358,6 +391,31 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CaseloadPageResponse"];
+                };
+            };
+        };
+    };
+    getWorkload: {
+        parameters: {
+            query?: {
+                assignedTo?: string;
+            };
+            header: {
+                /** @description The adjuster making the request (ADR 0008) */
+                "X-Adjuster-Id": number;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkloadResponse"];
                 };
             };
         };
