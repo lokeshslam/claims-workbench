@@ -84,6 +84,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/claims/{claimId}/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listDocuments"];
+        put?: never;
+        post: operations["uploadDocument"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/claims/{claimId}/estimates": {
         parameters: {
             query?: never;
@@ -142,6 +158,38 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["moveClaim"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/documents/{documentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["deleteDocument"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/documents/{documentId}/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["downloadDocument"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -283,6 +331,28 @@ export interface components {
             currency: string;
             outstanding: components["schemas"]["MoneyResponse"];
             potential: components["schemas"]["MoneyResponse"];
+        };
+        DocumentResponse: {
+            /** @enum {string} */
+            category: "PHOTO" | "ESTIMATE" | "POLICE_REPORT" | "OTHER";
+            contentType: string;
+            fileName: string;
+            /** Format: int64 */
+            id: number;
+            /** Format: int64 */
+            sizeBytes: number;
+            /** Format: date-time */
+            uploadedAt: string;
+            uploadedBy: components["schemas"]["AdjusterResponse"];
+        };
+        DocumentUploadForm: {
+            /** @enum {string} */
+            category: "PHOTO" | "ESTIMATE" | "POLICE_REPORT" | "OTHER";
+            /**
+             * Format: binary
+             * @description PDF, JPEG or PNG, up to 10 MB
+             */
+            file: string;
         };
         EstimateResponse: {
             amount: components["schemas"]["MoneyResponse"];
@@ -577,6 +647,60 @@ export interface operations {
             };
         };
     };
+    listDocuments: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description The adjuster making the request (ADR 0008) */
+                "X-Adjuster-Id": number;
+            };
+            path: {
+                claimId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentResponse"][];
+                };
+            };
+        };
+    };
+    uploadDocument: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description The adjuster making the request (ADR 0008) */
+                "X-Adjuster-Id": number;
+            };
+            path: {
+                claimId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["DocumentUploadForm"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentResponse"];
+                };
+            };
+        };
+    };
     listEstimates: {
         parameters: {
             query?: never;
@@ -708,6 +832,56 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ClaimDetailResponse"];
+                };
+            };
+        };
+    };
+    deleteDocument: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description The adjuster making the request (ADR 0008) */
+                "X-Adjuster-Id": number;
+            };
+            path: {
+                documentId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    downloadDocument: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description The adjuster making the request (ADR 0008) */
+                "X-Adjuster-Id": number;
+            };
+            path: {
+                documentId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                    "image/jpeg": string;
+                    "image/png": string;
                 };
             };
         };

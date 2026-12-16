@@ -836,6 +836,30 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 - **I decided:** build slice 8 as planned instead of cutting documents, and started Task 1 without changing any of the 8 decisions.
 - **Why (my reasoning):** _…_
 
+### 60. Upload, list, download and delete documents
+- **Asked:** commit the plan and start Task 1.
+- **AI did:**
+  - **Tests first:** 9 tests, which failed to compile because nothing existed yet.
+  - **Then the `documents` module:**
+    - **File type:** recognised from the file's first bytes (`FileType`).
+    - **Storage:** generated names under `{claimId}/`, with a check that every path stays inside the documents folder (`DocumentStorage`).
+    - **Service and controller:** for upload, list, download and delete.
+  - **Limits:** a file over 10 MB gives 413 `FILE_TOO_LARGE`, and another type gives 415 `UNSUPPORTED_FILE_TYPE`.
+    - Spring's own upload limit, which stops oversize files before the code sees them, now answers with the same code and message.
+    - Both read the single `spring.servlet.multipart.max-file-size=10MB` setting.
+  - **Settings:** stored files live under `backend/data/` (git-ignored), and tests use `target/test-documents`.
+- **Result:**
+  - All 9 passed on the first run. Backend 147 tests, as the plan predicted; frontend build clean.
+  - After the full suite, **0 files** were left in the test folder: every test upload was rolled back, and its file deleted with it.
+- **The contract needed the plan's fallback:** springdoc listed `category` as a query parameter and didn't mark `file` as required. The upload now describes its multipart body with a small contract-only record (`DocumentUploadForm`), and the contract shows a required body with `file` (binary) and `category` (its four values). The contract change is additions only.
+- **Checked against the real app now** (planned for Task 2; this is the one path tests can't reach, because they skip Spring's upload parser). On MC-2026-0009, through the frontend's proxy:
+  - **Round trip:** a real PDF uploaded, stored under a generated name, and downloaded byte-for-byte identical, with its original name in the download header.
+  - **An 11 MB file** was stopped by Spring's own limit with 413 `FILE_TOO_LARGE`.
+  - **A text file named `.pdf`** got 415 `UNSUPPORTED_FILE_TYPE`.
+  - **Delete:** returned 204, the list is empty, and the file is gone from disk. Nothing was left behind.
+- **Deviations from the plan:** the contract fallback was needed, and the backend half of Task 2's real-app check was done now.
+- **Why (my reasoning):** _…_
+
 ---
 
 ## Reflection: AI's effect on pace and quality (to write at the end)

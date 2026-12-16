@@ -22,7 +22,9 @@ import org.springframework.transaction.annotation.Transactional;
 		// Tests call MessageDelivery directly: a background sender can't see a test's uncommitted rows.
 		"workbench.messaging.sender-enabled=false",
 		// Short, so the slow-repairer test doesn't wait the real 3 s.
-		"workbench.messaging.gateway-timeout=200ms" })
+		"workbench.messaging.gateway-timeout=200ms",
+		// Inside target/, so a clean build removes anything a test leaves behind.
+		"workbench.documents.root=target/test-documents" })
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
 @Transactional
