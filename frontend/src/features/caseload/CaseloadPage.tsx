@@ -19,6 +19,7 @@ import { useSearchParams } from 'react-router'
 import { claimStatusLabel, claimTypeLabel, type ClaimStatus, type ClaimType } from '../../shared/labels'
 import { readView, useCaseload, writeView, type CaseloadView } from './api'
 import { ClaimsTable } from './ClaimsTable'
+import { WorkloadStrip } from './WorkloadStrip'
 
 /** The adjuster's caseload (design.md section 3). Filters, sort and page live in the URL. */
 export function CaseloadPage() {
@@ -53,6 +54,8 @@ export function CaseloadPage() {
           </Button>
         </Group>
       </Group>
+
+      <WorkloadStrip assignedTo={view.assignedTo} />
 
       <Group align="flex-end">
         <SegmentedControl

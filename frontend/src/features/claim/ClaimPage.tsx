@@ -1,5 +1,5 @@
 import { Alert, Anchor, Button, Center, Grid, Loader, Stack, Text } from '@mantine/core'
-import { Link, useParams } from 'react-router'
+import { Link, useLocation, useParams } from 'react-router'
 import { ApiError } from '../../api/client'
 import { AssessmentsPanel } from './AssessmentsPanel'
 import { ClaimHeader } from './ClaimHeader'
@@ -41,6 +41,7 @@ export function ClaimPage() {
   const data = claim.data
   return (
     <Stack>
+      <BackToCaseload />
       <ClaimHeader claim={data} />
       <WarningsBanner warnings={data.warnings} />
       <Grid>
@@ -64,9 +65,17 @@ export function ClaimPage() {
 function ClaimNotFound() {
   return (
     <Alert color="gray" title="Claim not found">
-      <Anchor component={Link} to="/claims">
-        Back to the caseload
-      </Anchor>
+      <BackToCaseload />
     </Alert>
+  )
+}
+
+/** Returns to the caseload as it was when this claim was opened from it, or to its default view. */
+function BackToCaseload() {
+  const state = useLocation().state as { caseloadSearch?: string } | null
+  return (
+    <Anchor component={Link} to={`/claims${state?.caseloadSearch ?? ''}`} size="sm">
+      Back to the caseload
+    </Anchor>
   )
 }

@@ -36,6 +36,13 @@ describe('ClaimPage', () => {
     expect(screen.getByText('₹5,00,000')).toBeInTheDocument()
   })
 
+  it('links back to the caseload when opened directly', async () => {
+    serveClaim()
+    renderClaimPage()
+
+    expect(await screen.findByRole('link', { name: 'Back to the caseload' })).toHaveAttribute('href', '/claims')
+  })
+
   it('shows each warning with its amount', async () => {
     serveClaim()
     renderClaimPage()

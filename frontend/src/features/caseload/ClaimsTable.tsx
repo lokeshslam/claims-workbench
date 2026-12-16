@@ -1,5 +1,5 @@
 import { Anchor, Badge, Table, Text, UnstyledButton } from '@mantine/core'
-import { Link, useNavigate } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { formatDate, formatMoney } from '../../shared/format'
 import { claimStatusLabel, claimTypeLabel } from '../../shared/labels'
 import type { ClaimSummary } from './api'
@@ -19,9 +19,13 @@ interface ClaimsTableProps {
   showAdjuster: boolean
 }
 
-/** Caseload rows. A row opens its claim; a sortable header sorts descending, then flips when clicked again. */
+/**
+ * Caseload rows. A row opens its claim; a sortable header sorts descending, then flips when clicked again.
+ * The claim is opened with the caseload's filters in its state, so the claim page's back link returns to them.
+ */
 export function ClaimsTable({ claims, sort, onSort, showAdjuster }: ClaimsTableProps) {
   const navigate = useNavigate()
+  const fromCaseload = { caseloadSearch: useLocation().search }
   const [sortField, direction] = sort.split(',')
 
   return (
@@ -49,9 +53,18 @@ export function ClaimsTable({ claims, sort, onSort, showAdjuster }: ClaimsTableP
       </Table.Thead>
       <Table.Tbody>
         {claims.map((claim) => (
-          <Table.Tr key={claim.id} style={{ cursor: 'pointer' }} onClick={() => navigate(`/claims/${claim.id}`)}>
+          <Table.Tr
+            key={claim.id}
+            style={{ cursor: 'pointer' }}
+            onClick={() => navigate(`/claims/${claim.id}`, { state: fromCaseload })}
+          >
             <Table.Td>
-              <Anchor component={Link} to={`/claims/${claim.id}`} onClick={(event) => event.stopPropagation()}>
+              <Anchor
+                component={Link}
+                to={`/claims/${claim.id}`}
+                state={fromCaseload}
+                onClick={(event) => event.stopPropagation()}
+              >
                 {claim.number}
               </Anchor>
             </Table.Td>

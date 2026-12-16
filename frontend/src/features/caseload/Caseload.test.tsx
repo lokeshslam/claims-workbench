@@ -6,6 +6,8 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { setStoredAdjusterId } from '../../shared/adjuster'
 import { renderWithProviders } from '../../test/render'
 import { server } from '../../test/server'
+import { ClaimPage } from '../claim/ClaimPage'
+import { demoAssessments, demoClaim, demoEstimates, demoHistory } from '../claim/testFixtures'
 import type { ClaimSummary } from './api'
 import { CaseloadPage } from './CaseloadPage'
 
@@ -26,8 +28,24 @@ const demoRow: ClaimSummary = {
 }
 
 const workload = {
-  byStatus: [{ status: 'UNDER_REVIEW', count: 1 }],
-  totals: [{ currency: 'INR', claims: 1, outstanding: inr('70000.00'), potential: inr('495000.00') }],
+  byStatus: [
+    { status: 'OPEN', count: 4 },
+    { status: 'UNDER_REVIEW', count: 6 },
+    { status: 'AWAITING_INFO', count: 3 },
+    { status: 'APPROVED', count: 2 },
+    { status: 'DECLINED', count: 0 },
+    { status: 'SETTLED', count: 0 },
+    { status: 'CLOSED', count: 1 },
+  ],
+  totals: [
+    { currency: 'INR', claims: 14, outstanding: inr('1240000.00'), potential: inr('5800000.00') },
+    {
+      currency: 'SGD',
+      claims: 2,
+      outstanding: { amount: '4200.00', currency: 'SGD' },
+      potential: { amount: '18000.00', currency: 'SGD' },
+    },
+  ],
 }
 
 /** Serves the caseload and records the query string of every list request. */
@@ -102,6 +120,18 @@ describe('CaseloadPage', () => {
     await waitFor(() => expect(requests.at(-1)?.get('sort')).toBe('outstanding,asc'))
   })
 
+  it('shows the workload: claims per stage and totals for each currency', async () => {
+    serve()
+    renderCaseload()
+
+    // Scoped to the strip: the stage filter's dropdown also lists every stage.
+    const strip = await screen.findByRole('region', { name: 'Workload' })
+    expect(within(strip).getByText('Under review 6')).toBeInTheDocument()
+    expect(within(strip).queryByText(/^Declined/)).not.toBeInTheDocument()
+    expect(within(strip).getByText('Outstanding ₹12,40,000 · Potential ₹58,00,000 · 14 claims')).toBeInTheDocument()
+    expect(within(strip).getByText(/^Outstanding SGD\s4,200 · Potential SGD\s18,000 · 2 claims$/)).toBeInTheDocument()
+  })
+
   it('searches once typing stops, not on every keystroke', async () => {
     const user = userEvent.setup()
     const requests = serve()
@@ -132,5 +162,29 @@ describe('CaseloadPage', () => {
     await user.click(await screen.findByText('MC-2026-0012'))
 
     expect(await screen.findByText('Claim page opened')).toBeInTheDocument()
+  })
+
+  it("returns from a claim's back link to the same filtered list", async () => {
+    const user = userEvent.setup()
+    const requests = serve()
+    server.use(
+      http.get('/api/v1/claims/12', () => HttpResponse.json(demoClaim)),
+      http.get('/api/v1/claims/12/estimates', () => HttpResponse.json(demoEstimates)),
+      http.get('/api/v1/claims/12/history', () => HttpResponse.json(demoHistory)),
+      http.get('/api/v1/claims/12/assessments', () => HttpResponse.json(demoAssessments)),
+    )
+    renderWithProviders(
+      <Routes>
+        <Route path="/claims" element={<CaseloadPage />} />
+        <Route path="/claims/:claimId" element={<ClaimPage />} />
+      </Routes>,
+      { route: '/claims?q=iyer&sort=outstanding,asc' },
+    )
+
+    await user.click(await screen.findByText('MC-2026-0012'))
+    await user.click(await screen.findByRole('link', { name: 'Back to the caseload' }))
+
+    expect(await screen.findByRole('textbox', { name: 'Search' })).toHaveValue('iyer')
+    expect(Object.fromEntries(requests.at(-1)!)).toMatchObject({ q: 'iyer', sort: 'outstanding,asc' })
   })
 })

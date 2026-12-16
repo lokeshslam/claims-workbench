@@ -640,6 +640,39 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 - **Deviations from the plan:** the search works through a delayed function instead of an effect, and there is 1 extra test. So the frontend count after Task 4 should be 43, not the planned 42.
 - **Why (my reasoning):** _…_
 
+### 51. Back link from a claim to the caseload
+- **Asked:** commit Task 3 and add the back link (my answer to the observation in entry 50).
+- **AI chose one detail itself:** a plain `/claims` link would lose the filters. So the link returns to the caseload view the claim was opened from, with its filters and sort. When a claim is opened directly, the link goes to the default view.
+  - **How:** the caseload table passes its URL query along when it opens a claim, and the link reads it back.
+  - **"Claim not found":** its link works the same way.
+- **AI did:** wrote 2 tests first, and both failed:
+  - a claim opened directly links to `/claims`
+  - a round trip through the real claim page: open a claim from a list filtered by "iyer" and sorted by outstanding, click the back link, and get the same search and sort back
+- **Result:** frontend 44 tests, build and lint clean.
+- **Why (my reasoning):** _…_
+
+### 52. Workload strip
+- **Asked:** start Task 4.
+- **AI did:**
+  - Wrote the strip test first; it failed as expected.
+  - Then the strip, above the filters:
+    - one badge per stage that has claims
+    - one line per currency with outstanding, potential and the number of claims, so currencies are never added together
+- **AI test mistake, caught by the run:** the test checked that no "Declined" text appears anywhere on the page. But the stage filter's dropdown lists every stage and stays in the page while closed. The strip is now a labelled "Workload" region (which also helps screen readers), and the test only looks inside it.
+- **Checked against the real app** (my existing local data; not reset, because `docker compose down -v` would wipe it). The AI restarted the backend with the new code and called it through the frontend dev server as Ananya:
+  - **Default view:** 8 claims, longest-waiting first, with ages from 54 days down to 3. MC-2026-0012 is unchanged: ₹70,000 outstanding, 1 warning.
+  - **Search:** "iyer" finds only MC-2026-0012.
+  - **All, sorted by outstanding:** mixes adjusters; the largest is ₹3,00,000.
+  - **Workload for All:** INR (21 claims), AED (2) and SGD (2) on separate lines.
+  - **An unknown sort:** 400 naming `sort`.
+- **AI observation, not changed:** MC-2026-0010 shows potential ₹1,47,500, below its outstanding ₹1,50,000. The formula is right: the policy limit is ₹1,50,000 and the excess ₹2,500, so the reserve is ₹2,500 above the most the policy can pay. No warning says so. The claim page has shown the same numbers since slice 3; sorting just makes it easier to spot.
+- **My decision on the observation:** no new warning.
+- **My browser check** (the steps in the plan's Task 4, Step 4): _…_
+- **Result:** frontend 45 tests (36 + 9: the 6 planned, the 1 extra search test from entry 50, and the 2 back-link tests from entry 51). Backend 113. Build and lint clean.
+- **Deviations from the plan:** no database reset before the check, and the strip test is scoped to the strip.
+- **Time spent on slice 6:** _…_
+- **Why (my reasoning):** _…_
+
 ---
 
 ## Reflection: AI's effect on pace and quality (to write at the end)
