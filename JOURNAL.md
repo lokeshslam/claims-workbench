@@ -617,6 +617,29 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 - **Deviations from the plan:** none. (The contract had already been regenerated once, in Task 1.)
 - **Why (my reasoning):** _…_
 
+### 50. Caseload page
+- **Asked:** commit Task 2 and start Task 3.
+- **AI did:**
+  - Wrote 5 page tests first; they failed because the page didn't exist yet.
+  - Then the page at `/claims`:
+    - **Controls:** a Mine/All switch, stage and type filters, a search box, and sortable column headers (a second click flips the direction).
+    - **Paging,** plus "Updated N s ago" with a Refresh button, and the loading, error and empty states. The empty state has a "Clear filters" button.
+    - **URL:** filters, sort and page are read from the URL and written back to it. The plain `/claims` URL is the default view.
+    - **Adjuster column:** appears only in the All view.
+    - **Opening a claim:** clicking a row or claim number opens the claim.
+  - `/` now redirects to `/claims`, and the placeholder page is gone.
+  - A stage change or a new assessment now marks the caseload and workload as out of date, so they reload.
+  - All 5 tests passed on the first run.
+- **Lint caught 2 problems in the plan's own page code; the AI fixed both instead of leaving warnings:**
+  - `Date.now()` was called on every render. It's now called once, for the starting value.
+  - The search used an effect that read the current view without declaring it. The search box now calls a delayed function directly: 300 ms after typing stops, it updates the URL, starting from the URL as it is at that moment. "Clear filters" also cancels a search that hasn't run yet.
+  - The AI added 1 test for this: typing "iyer" sends one search, not one per keystroke.
+- **Plan error:** the plan assumed the claim page has a "Back to the caseload" link. It only appears on the "Claim not found" message, and now points to `/claims`. On a loaded claim, the way back is the header title or the browser's Back button.
+- **AI observation, not changed:** a back link on the claim page would make the demo flow smoother. It wasn't in the plan, so it's my call.
+- **Result:** frontend 42 tests (36 + 6), build clean, lint clean with 0 warnings. Backend unchanged at 113.
+- **Deviations from the plan:** the search works through a delayed function instead of an effect, and there is 1 extra test. So the frontend count after Task 4 should be 43, not the planned 42.
+- **Why (my reasoning):** _…_
+
 ---
 
 ## Reflection: AI's effect on pace and quality (to write at the end)

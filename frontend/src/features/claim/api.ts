@@ -44,6 +44,8 @@ export function useMoveClaim(claimId: number) {
     onSuccess: (claim) => {
       queryClient.setQueryData(claimQuery(claimId).queryKey, claim)
       void queryClient.invalidateQueries({ queryKey: ['claim', claimId, 'history'] })
+      void queryClient.invalidateQueries({ queryKey: ['caseload'] })
+      void queryClient.invalidateQueries({ queryKey: ['workload'] })
     },
   })
 }
@@ -69,6 +71,8 @@ export function useRecordAssessment(claimId: number) {
     onSuccess: (claim) => {
       queryClient.setQueryData(claimQuery(claimId).queryKey, claim)
       void queryClient.invalidateQueries({ queryKey: ['claim', claimId, 'assessments'] })
+      void queryClient.invalidateQueries({ queryKey: ['caseload'] })
+      void queryClient.invalidateQueries({ queryKey: ['workload'] })
     },
   })
 }

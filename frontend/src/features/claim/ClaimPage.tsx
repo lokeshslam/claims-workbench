@@ -64,7 +64,7 @@ export function ClaimPage() {
 function ClaimNotFound() {
   return (
     <Alert color="gray" title="Claim not found">
-      <Anchor component={Link} to="/">
+      <Anchor component={Link} to="/claims">
         Back to the caseload
       </Anchor>
     </Alert>

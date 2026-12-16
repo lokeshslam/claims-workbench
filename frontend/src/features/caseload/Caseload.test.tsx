@@ -1,0 +1,136 @@
+import { screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { http, HttpResponse } from 'msw'
+import { Route, Routes } from 'react-router'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { setStoredAdjusterId } from '../../shared/adjuster'
+import { renderWithProviders } from '../../test/render'
+import { server } from '../../test/server'
+import type { ClaimSummary } from './api'
+import { CaseloadPage } from './CaseloadPage'
+
+const inr = (amount: string) => ({ amount, currency: 'INR' })
+
+const demoRow: ClaimSummary = {
+  id: 12,
+  number: 'MC-2026-0012',
+  claimantName: 'Rohan Iyer',
+  type: 'MOTOR',
+  status: 'UNDER_REVIEW',
+  incidentDate: '2026-12-02',
+  ageDays: 14,
+  assignedAdjuster: { id: 1, name: 'Ananya Rao' },
+  outstanding: inr('70000.00'),
+  potential: inr('495000.00'),
+  warningCount: 1,
+}
+
+const workload = {
+  byStatus: [{ status: 'UNDER_REVIEW', count: 1 }],
+  totals: [{ currency: 'INR', claims: 1, outstanding: inr('70000.00'), potential: inr('495000.00') }],
+}
+
+/** Serves the caseload and records the query string of every list request. */
+function serve(items: ClaimSummary[] = [demoRow]) {
+  const requests: URLSearchParams[] = []
+  server.use(
+    http.get('/api/v1/claims', ({ request }) => {
+      requests.push(new URL(request.url).searchParams)
+      return HttpResponse.json({ items, page: 0, size: 20, totalItems: items.length, totalPages: 1 })
+    }),
+    http.get('/api/v1/claims/workload', () => HttpResponse.json(workload)),
+  )
+  return requests
+}
+
+function renderCaseload(route = '/claims') {
+  renderWithProviders(
+    <Routes>
+      <Route path="/claims" element={<CaseloadPage />} />
+      <Route path="/claims/:claimId" element={<p>Claim page opened</p>} />
+    </Routes>,
+    { route },
+  )
+}
+
+describe('CaseloadPage', () => {
+  beforeEach(() => setStoredAdjusterId(1))
+
+  it('lists my active claims, longest-waiting first, by default', async () => {
+    const requests = serve()
+    renderCaseload()
+
+    const row = (await screen.findByText('MC-2026-0012')).closest('tr')!
+    expect(within(row).getByText('Rohan Iyer')).toBeInTheDocument()
+    expect(within(row).getByText('14 d')).toBeInTheDocument()
+    expect(within(row).getByText('₹70,000')).toBeInTheDocument()
+    expect(within(row).getByText('₹4,95,000')).toBeInTheDocument()
+    expect(within(row).getByLabelText('1 warning')).toBeInTheDocument()
+    expect(screen.queryByRole('columnheader', { name: 'Adjuster' })).not.toBeInTheDocument()
+    expect(Object.fromEntries(requests[0])).toMatchObject({
+      assignedTo: 'me',
+      status: 'OPEN,UNDER_REVIEW,AWAITING_INFO,APPROVED,SETTLED',
+      sort: 'age,desc',
+      page: '0',
+    })
+  })
+
+  it('reads filters, sort and page from the URL', async () => {
+    const requests = serve()
+    renderCaseload('/claims?assignedTo=all&status=CLOSED&type=PROPERTY&q=iyer&sort=outstanding,asc&page=2')
+
+    expect(await screen.findByRole('columnheader', { name: 'Adjuster' })).toBeInTheDocument()
+    expect(Object.fromEntries(requests[0])).toMatchObject({
+      assignedTo: 'all',
+      status: 'CLOSED',
+      type: 'PROPERTY',
+      q: 'iyer',
+      sort: 'outstanding,asc',
+      page: '1',
+    })
+  })
+
+  it('sorts by a column when its header is clicked, then flips the direction', async () => {
+    const user = userEvent.setup()
+    const requests = serve()
+    renderCaseload()
+    await screen.findByText('MC-2026-0012')
+
+    await user.click(screen.getByRole('button', { name: /Outstanding/ }))
+    await waitFor(() => expect(requests.at(-1)?.get('sort')).toBe('outstanding,desc'))
+    await user.click(screen.getByRole('button', { name: /Outstanding/ }))
+    await waitFor(() => expect(requests.at(-1)?.get('sort')).toBe('outstanding,asc'))
+  })
+
+  it('searches once typing stops, not on every keystroke', async () => {
+    const user = userEvent.setup()
+    const requests = serve()
+    renderCaseload()
+    await screen.findByText('MC-2026-0012')
+
+    await user.type(screen.getByRole('textbox', { name: 'Search' }), 'iyer')
+
+    await waitFor(() => expect(requests.at(-1)?.get('q')).toBe('iyer'))
+    expect(requests.filter((request) => request.has('q')).map((request) => request.get('q'))).toEqual(['iyer'])
+  })
+
+  it('offers to clear the filters when nothing matches', async () => {
+    const user = userEvent.setup()
+    const requests = serve([])
+    renderCaseload('/claims?q=nobody')
+
+    await user.click(await screen.findByRole('button', { name: 'Clear filters' }))
+
+    await waitFor(() => expect(requests.at(-1)?.has('q')).toBe(false))
+  })
+
+  it('opens a claim from its row', async () => {
+    const user = userEvent.setup()
+    serve()
+    renderCaseload()
+
+    await user.click(await screen.findByText('MC-2026-0012'))
+
+    expect(await screen.findByText('Claim page opened')).toBeInTheDocument()
+  })
+})
