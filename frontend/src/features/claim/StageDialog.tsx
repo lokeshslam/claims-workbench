@@ -1,10 +1,11 @@
-import { Alert, Button, Group, Modal, Stack, Text, TextInput, Textarea } from '@mantine/core'
+import { Alert, Button, Group, Modal, Stack, TextInput, Textarea } from '@mantine/core'
 import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { ApiError } from '../../api/client'
-import { formatDateTime, formatMoney } from '../../shared/format'
+import { formatMoney } from '../../shared/format'
 import { stageActionLabel, type ClaimStatus } from '../../shared/labels'
 import { claimQuery, useMoveClaim, type ClaimDetail } from './api'
+import { ConflictAlert } from './ConflictAlert'
 
 interface StageDialogProps {
   claim: ClaimDetail
@@ -76,18 +77,7 @@ export function StageDialog({ claim, target, onClose }: StageDialogProps) {
           autosize
           minRows={2}
         />
-        {conflict && (
-          <Alert color="orange" title="This claim was changed since you opened it">
-            <Text size="sm">
-              Changed by {String(conflict.problem?.changedBy ?? 'someone else')}
-              {conflict.problem?.changedAt ? ` at ${formatDateTime(String(conflict.problem.changedAt))}` : ''}. Reload
-              to see the latest version. What you typed is kept.
-            </Text>
-            <Button size="xs" mt="xs" onClick={() => void reload()}>
-              Reload claim
-            </Button>
-          </Alert>
-        )}
+        {conflict && <ConflictAlert problem={conflict.problem} onReload={() => void reload()} />}
         {otherError && (
           <Alert color="red" variant="light">
             {otherError.message}

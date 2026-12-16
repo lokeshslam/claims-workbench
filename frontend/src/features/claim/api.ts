@@ -57,3 +57,18 @@ export function useAssessments(claimId: number) {
     queryFn: ({ signal }) => getJson<Assessment[]>(`/api/v1/claims/${claimId}/assessments`, signal),
   })
 }
+
+export type AssessmentRequest = components['schemas']['AssessmentRequest']
+
+/** Records an assessment. The response is the updated claim (new reserve, version, warnings and stages). */
+export function useRecordAssessment(claimId: number) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (request: AssessmentRequest) =>
+      sendJson<ClaimDetail>('POST', `/api/v1/claims/${claimId}/assessments`, request),
+    onSuccess: (claim) => {
+      queryClient.setQueryData(claimQuery(claimId).queryKey, claim)
+      void queryClient.invalidateQueries({ queryKey: ['claim', claimId, 'assessments'] })
+    },
+  })
+}

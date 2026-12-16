@@ -524,6 +524,32 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 - **Result:** frontend 32 tests; build and lint clean.
 - **Deviations from the plan:** none.
 
+### 45. Record-assessment dialog
+- **Asked:** commit Task 3 and start Task 4.
+- **AI did:**
+  - Wrote 4 dialog tests first; all failed because there was no "Record assessment" button.
+  - Moved the conflict message out of the stage dialog into a shared `ConflictAlert`; the 4 stage-dialog tests still pass with it.
+  - Built the record-assessment dialog:
+    - **Liability:** Accept / Partial / Decline, with the share % only for Partial.
+    - **Approved repair cost:** pre-filled from the latest estimate, and hidden for Decline.
+    - **New reserve:** pre-filled with the current reserve; a reason is asked for only when it changes.
+    - **Warnings:** one checkbox per Warning (information notes don't need one).
+    - **Notes.**
+    - **Conflicts:** the shared conflict message, with the form kept.
+  - All 36 frontend tests passed on the first run; build and lint clean.
+- **Checked against the real backend** (fresh sample data, claim 2):
+  - assessment recorded (201), Approve then allowed
+  - approved
+  - settled with the suggested ₹33,000 (₹38,000 − ₹5,000 excess)
+  - closed, with the reserve released to the amount paid and outstanding ₹0
+
+  Seeded claim 6's stored warning list read back correctly from real data. Claim 12 was left untouched for my browser demo.
+- **AI observation, not changed:** after settlement the claim still reports `payable`, the formula capped at what's outstanding (₹7,000 on claim 2). No screen shows it, since a settled claim can only be closed, but an API reader might take it as "pay another ₹7,000". The option is to only report `payable` while a claim is Approved.
+- **My decision on the observation:** restrict `payable` to Approved claims (entry 46).
+- **Browser demo (mine, claim 12, review → assessment → approve → settle → close):** _…_
+- **Deviations from the plan:** none. The scripted chain on claim 2 is an extra.
+- **Time spent on slice 5:** _…_
+
 ---
 
 ## Reflection: AI's effect on pace and quality (to write at the end)

@@ -1,13 +1,17 @@
 import { Alert, Badge, Button, Group, Loader, SimpleGrid, Stack, Text } from '@mantine/core'
+import { useState } from 'react'
 import { formatDateTime, formatMoney } from '../../shared/format'
 import { liabilityLabel } from '../../shared/labels'
 import { Field, Panel } from '../../shared/Panel'
 import { useAssessments, type ClaimDetail } from './api'
+import { AssessmentDialog } from './AssessmentDialog'
 
 /** The adjuster's current decision on the claim, with earlier ones listed underneath (assessments are append-only). */
 export function AssessmentsPanel({ claim }: { claim: ClaimDetail }) {
   const assessments = useAssessments(claim.id)
   const [current, ...earlier] = assessments.data ?? []
+  const [recording, setRecording] = useState(false)
+  const canRecord = claim.status === 'UNDER_REVIEW' || claim.status === 'AWAITING_INFO'
 
   return (
     <Panel title="Assessment">
@@ -49,6 +53,12 @@ export function AssessmentsPanel({ claim }: { claim: ClaimDetail }) {
           ))}
         </Stack>
       )}
+      {canRecord && (
+        <Button size="xs" variant="light" mt="sm" onClick={() => setRecording(true)}>
+          Record assessment
+        </Button>
+      )}
+      {recording && <AssessmentDialog claim={claim} onClose={() => setRecording(false)} />}
     </Panel>
   )
 }
