@@ -563,6 +563,25 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 - **Result:** backend 97 tests. The contract didn't change, because `payable` was already nullable.
 - **Why (my reasoning):** _…_
 
+### 47. Slice 6 plan
+- **Asked:** commit the `payable` change and write the slice 6 plan.
+- **AI checked the unknowns before planning around them:**
+  - The Mantine components the page needs (`Pagination`, `MultiSelect`, `Select`, `Table`, `UnstyledButton`) and hooks (`useDebouncedValue`, `useInterval`) exist in the installed versions, and so does `useSearchParams` in React Router.
+  - The SQL the list relies on (`left join lateral` for the latest estimate, `ilike`, `greatest`) ran against the local sample data and found MC-2026-0012.
+  - Tests with sample data run in their own Spring context with their own database container, so the 25 sample claims can't leak into the caseload tests' counts. (AdjusterApiTest, which expects exactly 2 adjusters, already relies on this.)
+- **AI corrected its own first draft** when it checked the draft against the code and design:
+  - The draft computed each claim's age in the browser; the approved design (section 5) has the API return age in days. The plan now follows the design and uses the existing `Clock` bean.
+  - Two other small fixes: the draft cited the wrong design section, and it had a lint-suppression comment for a rule this project's linter doesn't have.
+- **AI proposed:** 4 tasks (list endpoint; workload endpoint; caseload page; workload strip) and 7 decisions, including:
+  - The caseload and workload are read-only SQL queries joining other modules' tables: a documented exception to "each module reads only its own tables", recorded in design.md.
+  - The outstanding and potential formulas therefore exist in SQL as well as in `Exposure`, with a test comparing both on all 25 sample claims.
+  - Warning count counts Warnings only, using the existing `CoverageChecker`.
+  - Default view: my claims, active stages, longest-waiting first. Filters, sort and page live in the URL.
+  - The workload strip ignores the list's filters.
+- **Expected test counts:** backend 97 → 113, frontend 36 → 42.
+- **I decided:** started Task 1 without changing any of the 7 decisions.
+- **Why (my reasoning):** _…_
+
 ---
 
 ## Reflection: AI's effect on pace and quality (to write at the end)
