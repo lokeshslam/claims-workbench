@@ -248,6 +248,20 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
     - excess applies, as information
 - **Deviations from the plan:** none.
 
+### 30. Liability exposure
+- **Asked:** commit Task 1 and start Task 2.
+- **AI did:**
+  - Wrote 6 unit tests first: they failed to compile.
+  - Then wrote `Exposure` in the assessments module:
+    - outstanding = reserve − paid
+    - potential = limit − excess − paid
+    - neither goes below zero
+    - both are zero for Declined or Closed claims
+    - mixing currencies throws
+  - All 6 tests passed in 0.05 s.
+- **AI note:** for Declined or Closed claims the method returns zeros without checking the currencies against each other. That's harmless, since nothing is calculated, but it means a currency mismatch on a closed claim would go unnoticed.
+- **Deviations from the plan:** none.
+
 ---
 
 ## Reflection: AI's effect on pace and quality (to write at the end)
