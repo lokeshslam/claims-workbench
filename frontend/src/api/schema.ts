@@ -36,6 +36,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/claims/{claimId}/assessments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listAssessments"];
+        put?: never;
+        post: operations["recordAssessment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/claims/{claimId}/estimates": {
         parameters: {
             query?: never;
@@ -92,6 +108,35 @@ export interface components {
             /** Format: int64 */
             id: number;
             name: string;
+        };
+        AssessmentRequest: {
+            acknowledgedWarnings: string[];
+            approvedAmount: string;
+            /** @enum {string} */
+            liability: "ACCEPT" | "PARTIAL" | "DECLINE";
+            /** Format: int32 */
+            liabilityPercent: number | null;
+            notes: string | null;
+            reserveAmount: string;
+            reserveReason: string | null;
+            /** Format: int64 */
+            version: number;
+        };
+        AssessmentResponse: {
+            acknowledgedWarnings: string[];
+            approvedAmount: components["schemas"]["MoneyResponse"];
+            /** Format: date-time */
+            createdAt: string;
+            createdBy: components["schemas"]["AdjusterResponse"];
+            /** Format: int64 */
+            id: number;
+            /** @enum {string} */
+            liability: "ACCEPT" | "PARTIAL" | "DECLINE";
+            /** Format: int32 */
+            liabilityPercent: number;
+            notes: string | null;
+            reserveAmount: components["schemas"]["MoneyResponse"];
+            reserveReason: string | null;
         };
         ClaimDetailResponse: {
             assignedAdjuster: components["schemas"]["AdjusterResponse"];
@@ -256,6 +301,60 @@ export interface operations {
         responses: {
             /** @description OK */
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClaimDetailResponse"];
+                };
+            };
+        };
+    };
+    listAssessments: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description The adjuster making the request (ADR 0008) */
+                "X-Adjuster-Id": number;
+            };
+            path: {
+                claimId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssessmentResponse"][];
+                };
+            };
+        };
+    };
+    recordAssessment: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description The adjuster making the request (ADR 0008) */
+                "X-Adjuster-Id": number;
+            };
+            path: {
+                claimId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssessmentRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };

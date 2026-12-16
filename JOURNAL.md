@@ -495,6 +495,25 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
   - The 10 new tests passed in 0.05 s. The 13 stage-change tests still pass, confirming the exception change broke nothing.
 - **Deviations from the plan:** none.
 
+### 43. Record and list assessments
+- **Asked:** commit Task 1 and start Task 2.
+- **AI did:**
+  - Wrote 8 API tests first; all 8 failed with 404.
+  - Then built `POST` (returns 201) and `GET /api/v1/claims/{id}/assessments`. Recording runs in one transaction:
+    1. version check
+    2. stage check (`WRONG_STAGE`)
+    3. which warnings need acknowledging, from the shared evaluator
+    4. `AssessmentRules`
+    5. save the assessment and the claim's new reserve together, then flush
+  - Moved the version check into one method shared by stage changes and assessments; the 13 stage-change tests still pass.
+  - Moved the amount format into one shared constant used by both request types.
+- **Test results:**
+  - Recording the demo-like claim's assessment (reserve ₹70,000 → ₹85,000, estimate warning acknowledged) removes the estimate warning, suggests ₹80,000 to pay, and enables Approve.
+  - A refused assessment (warning not acknowledged) writes nothing: no assessment row, reserve unchanged. That's the practical proof that the two writes go together (plan decision 7).
+- **Contract and design:** contract and types regenerated (POST documented as 201, operation names unique). design.md updated: the claim no longer embeds the current assessment, there's a new `GET …/assessments` row, and `WRONG_STAGE` is in the error list.
+- **Result:** backend 96 tests; frontend builds.
+- **Deviations from the plan:** none.
+
 ---
 
 ## Reflection: AI's effect on pace and quality (to write at the end)

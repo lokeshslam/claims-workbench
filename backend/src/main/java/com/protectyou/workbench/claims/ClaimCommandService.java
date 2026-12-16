@@ -4,12 +4,18 @@ import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Locale;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.protectyou.workbench.assessments.AssessmentDraft;
+import com.protectyou.workbench.assessments.AssessmentRules;
 import com.protectyou.workbench.assessments.AssessmentService;
 import com.protectyou.workbench.claims.TransitionRequest.PaymentRequest;
+import com.protectyou.workbench.policies.Severity;
+import com.protectyou.workbench.policies.Warning;
 import com.protectyou.workbench.shared.Money;
 import com.protectyou.workbench.shared.adjuster.Adjuster;
 import com.protectyou.workbench.shared.adjuster.AdjusterRepository;
@@ -47,10 +53,7 @@ public class ClaimCommandService {
 	}
 
 	public ClaimDetailResponse transition(long claimId, TransitionRequest request, CurrentAdjuster adjuster) {
-		Claim claim = claims.findById(claimId).orElseThrow(() -> new NotFoundException("claim", claimId));
-		if (claim.getVersion() != request.version()) {
-			throw new StaleVersionException(claim.getVersion(), nameOf(claim.getUpdatedBy()), claim.getUpdatedAt());
-		}
+		Claim claim = findAtVersion(claimId, request.version());
 
 		ClaimStatus from = claim.getStatus();
 		ClaimStatus to = request.to();
@@ -82,6 +85,39 @@ public class ClaimCommandService {
 		// Write now: Hibernate's version check then turns a save racing ours into a 409 for this request.
 		claims.flush();
 		return queries.detail(claimId);
+	}
+
+	/**
+	 * Records an assessment and the new reserve together. Checks: version (409), stage (422 WRONG_STAGE),
+	 * then AssessmentRules (400/422) against the warnings the claim shows right now.
+	 */
+	public ClaimDetailResponse recordAssessment(long claimId, AssessmentRequest request, CurrentAdjuster adjuster) {
+		Claim claim = findAtVersion(claimId, request.version());
+		if (!claim.getStatus().allowsAssessment()) {
+			throw new RuleViolationException("WRONG_STAGE",
+					"Assessments can only be recorded while a claim is under review or awaiting info");
+		}
+		Set<String> toAcknowledge = evaluator.evaluate(claim).warnings().stream()
+				.filter(warning -> warning.severity() == Severity.WARNING)
+				.map(Warning::code)
+				.collect(Collectors.toSet());
+		AssessmentDraft draft = request.toDraft(claim.getCurrency());
+		int liabilityPercent = AssessmentRules.check(draft, claim.reserve(), claim.paid(), toAcknowledge);
+
+		Instant now = clock.instant();
+		assessments.record(claimId, draft, liabilityPercent, adjuster.id(), now);
+		claim.changeReserve(draft.reserve(), adjuster.id(), now);
+		claims.flush();
+		return queries.detail(claimId);
+	}
+
+	/** Loads the claim and refuses with 409 if the caller's version is out of date (ADR 0015). */
+	private Claim findAtVersion(long claimId, long version) {
+		Claim claim = claims.findById(claimId).orElseThrow(() -> new NotFoundException("claim", claimId));
+		if (claim.getVersion() != version) {
+			throw new StaleVersionException(claim.getVersion(), nameOf(claim.getUpdatedBy()), claim.getUpdatedAt());
+		}
+		return claim;
 	}
 
 	private void settle(Claim claim, PaymentRequest payment, Money outstanding, CurrentAdjuster adjuster, Instant now) {

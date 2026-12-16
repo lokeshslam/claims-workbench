@@ -225,11 +225,12 @@ All endpoints are under `/api/v1`. Every endpoint except `GET /adjusters` requir
 
 | Endpoint | Request | Returns |
 |---|---|---|
-| `GET /claims/{id}` | | Claim, incident, claimant, policy summary, money (reserve, paid, outstanding, potential, latest estimate, payable), warnings, allowed stages, current assessment, version |
+| `GET /claims/{id}` | | Claim, incident, claimant, policy summary, money (reserve, paid, outstanding, potential, latest estimate, payable), warnings, allowed stages, version |
 | `GET /claims/{id}/history` | | Status changes, newest first. Assessments have their own panel (slice 5) |
 | `GET /claims/{id}/estimates` | | Repair estimates, newest first |
 | `POST /claims/{id}/transitions` | `{to, reason?, payment?: {amount, payee}, version}` | The updated claim |
 | `POST /claims/{id}/assessments` | `{liability, liabilityPercent?, approvedAmount, reserveAmount, reserveReason?, acknowledgedWarnings, notes?, version}` | 201 with the updated claim |
+| `GET /claims/{id}/assessments` | | Assessments, newest (current) first |
 
 ### Documents
 
@@ -261,7 +262,7 @@ Every error is an RFC 9457 problem details body with an extra `code` field.
 | 409 | `STALE_VERSION` (includes the current version, who changed the claim, and when) |
 | 413 | `FILE_TOO_LARGE` |
 | 415 | `UNSUPPORTED_FILE_TYPE` |
-| 422 | `TRANSITION_NOT_ALLOWED`, `ASSESSMENT_REQUIRED`, `REASON_REQUIRED`, `WARNINGS_NOT_ACKNOWLEDGED`, `PAYMENT_EXCEEDS_OUTSTANDING`, `CURRENCY_MISMATCH`, `IDEMPOTENCY_KEY_REUSED` |
+| 422 | `TRANSITION_NOT_ALLOWED`, `WRONG_STAGE`, `ASSESSMENT_REQUIRED`, `REASON_REQUIRED`, `WARNINGS_NOT_ACKNOWLEDGED`, `PAYMENT_EXCEEDS_OUTSTANDING`, `CURRENCY_MISMATCH`, `IDEMPOTENCY_KEY_REUSED` |
 
 ## 6. Failure handling
 

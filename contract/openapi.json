@@ -67,6 +67,89 @@
         "tags" : [ "claim-controller" ]
       }
     },
+    "/api/v1/claims/{claimId}/assessments" : {
+      "get" : {
+        "operationId" : "listAssessments",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "claimId",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "description" : "The adjuster making the request (ADR 0008)",
+          "in" : "header",
+          "name" : "X-Adjuster-Id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/AssessmentResponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "claim-controller" ]
+      },
+      "post" : {
+        "operationId" : "recordAssessment",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "claimId",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "description" : "The adjuster making the request (ADR 0008)",
+          "in" : "header",
+          "name" : "X-Adjuster-Id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AssessmentRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ClaimDetailResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "claim-controller" ]
+      }
+    },
     "/api/v1/claims/{claimId}/estimates" : {
       "get" : {
         "operationId" : "listEstimates",
@@ -206,6 +289,94 @@
           }
         },
         "required" : [ "id", "name" ]
+      },
+      "AssessmentRequest" : {
+        "type" : "object",
+        "properties" : {
+          "acknowledgedWarnings" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "minLength" : 1
+            }
+          },
+          "approvedAmount" : {
+            "type" : "string",
+            "minLength" : 1,
+            "pattern" : "\\d{1,12}(\\.\\d{1,2})?"
+          },
+          "liability" : {
+            "type" : "string",
+            "enum" : [ "ACCEPT", "PARTIAL", "DECLINE" ]
+          },
+          "liabilityPercent" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "notes" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 2000,
+            "minLength" : 0
+          },
+          "reserveAmount" : {
+            "type" : "string",
+            "minLength" : 1,
+            "pattern" : "\\d{1,12}(\\.\\d{1,2})?"
+          },
+          "reserveReason" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 1000,
+            "minLength" : 0
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "acknowledgedWarnings", "approvedAmount", "liability", "liabilityPercent", "notes", "reserveAmount", "reserveReason", "version" ]
+      },
+      "AssessmentResponse" : {
+        "type" : "object",
+        "properties" : {
+          "acknowledgedWarnings" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "approvedAmount" : {
+            "$ref" : "#/components/schemas/MoneyResponse"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "createdBy" : {
+            "$ref" : "#/components/schemas/AdjusterResponse"
+          },
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "liability" : {
+            "type" : "string",
+            "enum" : [ "ACCEPT", "PARTIAL", "DECLINE" ]
+          },
+          "liabilityPercent" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "notes" : {
+            "type" : [ "string", "null" ]
+          },
+          "reserveAmount" : {
+            "$ref" : "#/components/schemas/MoneyResponse"
+          },
+          "reserveReason" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "acknowledgedWarnings", "approvedAmount", "createdAt", "createdBy", "id", "liability", "liabilityPercent", "notes", "reserveAmount", "reserveReason" ]
       },
       "ClaimDetailResponse" : {
         "type" : "object",

@@ -8,6 +8,8 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.protectyou.workbench.assessments.AssessmentService;
+import com.protectyou.workbench.assessments.AssessmentView;
 import com.protectyou.workbench.assessments.Exposure;
 import com.protectyou.workbench.claims.ClaimDetailResponse.ClaimantResponse;
 import com.protectyou.workbench.claims.ClaimDetailResponse.IncidentResponse;
@@ -36,15 +38,18 @@ public class ClaimQueryService {
 	private final RepairEstimateRepository repairEstimates;
 	private final StatusHistoryRepository history;
 	private final ClaimEvaluator evaluator;
+	private final AssessmentService assessmentService;
 	private final AdjusterRepository adjusters;
 	private final RepairerRepository repairers;
 
 	ClaimQueryService(ClaimRepository claims, RepairEstimateRepository repairEstimates, StatusHistoryRepository history,
-			ClaimEvaluator evaluator, AdjusterRepository adjusters, RepairerRepository repairers) {
+			ClaimEvaluator evaluator, AssessmentService assessmentService, AdjusterRepository adjusters,
+			RepairerRepository repairers) {
 		this.claims = claims;
 		this.repairEstimates = repairEstimates;
 		this.history = history;
 		this.evaluator = evaluator;
+		this.assessmentService = assessmentService;
 		this.adjusters = adjusters;
 		this.repairers = repairers;
 	}
@@ -98,6 +103,22 @@ public class ClaimQueryService {
 						change.getReason(),
 						change.getChangedBy() == null ? null : adjustersById.get(change.getChangedBy()),
 						change.getChangedAt()))
+				.toList();
+	}
+
+	public List<AssessmentResponse> assessments(long claimId) {
+		Claim claim = find(claimId);
+		List<AssessmentView> views = assessmentService.list(claimId, claim.getCurrency());
+		Map<Long, AdjusterResponse> adjustersById = adjusters
+				.findAllById(views.stream().map(AssessmentView::createdBy).distinct().toList())
+				.stream()
+				.collect(Collectors.toMap(Adjuster::getId,
+						adjuster -> new AdjusterResponse(adjuster.getId(), adjuster.getName())));
+		return views.stream()
+				.map(view -> new AssessmentResponse(view.id(), view.liability(), view.liabilityPercent(),
+						MoneyResponse.of(view.approvedAmount()), MoneyResponse.of(view.reserveAmount()),
+						view.reserveReason(), view.acknowledgedWarnings(), view.notes(),
+						adjustersById.get(view.createdBy()), view.createdAt()))
 				.toList();
 	}
 

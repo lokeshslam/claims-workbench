@@ -7,6 +7,8 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
+import com.protectyou.workbench.shared.Amounts;
+
 /**
  * Move a claim to another stage. version is the claim version the adjuster was looking at (ADR 0015).
  * reason is required for Declined and reopen; payment is required for Settled and refused otherwise.
@@ -18,7 +20,7 @@ public record TransitionRequest(
 		@NotNull Long version) {
 
 	public record PaymentRequest(
-			@NotBlank @Pattern(regexp = "\\d{1,12}(\\.\\d{1,2})?", message = "must be an amount like 1500 or 1500.50")
+			@NotBlank @Pattern(regexp = Amounts.PATTERN, message = Amounts.MESSAGE)
 			String amount,
 			@NotBlank @Size(max = 200) String payee) {
 	}

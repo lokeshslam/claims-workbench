@@ -109,6 +109,13 @@ public class Claim {
 		paidAmount = paid().plus(amount).amount();
 	}
 
+	/** Sets the reserve from an assessment. The caller has checked it against AssessmentRules. */
+	void changeReserve(Money reserve, long adjusterId, Instant at) {
+		reserveAmount = reserve.amount();
+		updatedBy = adjusterId;
+		updatedAt = at;
+	}
+
 	public Long getId() {
 		return id;
 	}

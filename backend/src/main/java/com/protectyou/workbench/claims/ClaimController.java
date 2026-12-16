@@ -3,11 +3,13 @@ package com.protectyou.workbench.claims;
 import java.util.List;
 
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.protectyou.workbench.shared.adjuster.CurrentAdjuster;
@@ -42,6 +44,18 @@ class ClaimController {
 	@GetMapping("/{claimId}/history")
 	List<StatusChangeResponse> listHistory(@PathVariable long claimId, CurrentAdjuster adjuster) {
 		return queries.history(claimId);
+	}
+
+	@GetMapping("/{claimId}/assessments")
+	List<AssessmentResponse> listAssessments(@PathVariable long claimId, CurrentAdjuster adjuster) {
+		return queries.assessments(claimId);
+	}
+
+	@PostMapping("/{claimId}/assessments")
+	@ResponseStatus(HttpStatus.CREATED)
+	ClaimDetailResponse recordAssessment(@PathVariable long claimId, CurrentAdjuster adjuster,
+			@Valid @RequestBody AssessmentRequest request) {
+		return commands.recordAssessment(claimId, request, adjuster);
 	}
 
 	/** CurrentAdjuster comes before the body, so a missing header is 401 even when the body is also invalid. */

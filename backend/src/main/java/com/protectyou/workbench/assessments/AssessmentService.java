@@ -1,6 +1,7 @@
 package com.protectyou.workbench.assessments;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
@@ -35,6 +36,20 @@ public class AssessmentService {
 				.filter(assessment -> assessment.getLiability() != Liability.DECLINE)
 				.map(assessment -> Payable.of(new Money(assessment.getApprovedAmount(), excess.currency()),
 						assessment.getLiabilityPercent(), excess, outstanding));
+	}
+
+	/** Saves an assessment already checked by AssessmentRules. Runs inside the caller's transaction. */
+	@Transactional
+	public void record(long claimId, AssessmentDraft draft, int liabilityPercent, long adjusterId, Instant at) {
+		assessments.save(new Assessment(claimId, draft, liabilityPercent, adjusterId, at));
+	}
+
+	/** A claim's assessments, newest (current) first. Amounts are in the claim's currency. */
+	@Transactional(readOnly = true)
+	public List<AssessmentView> list(long claimId, String currency) {
+		return assessments.findByClaimIdOrderByCreatedAtDescIdDesc(claimId).stream()
+				.map(assessment -> assessment.toView(currency))
+				.toList();
 	}
 
 	/** Records a settlement payment. Runs inside the caller's transaction, with the stage change. */
