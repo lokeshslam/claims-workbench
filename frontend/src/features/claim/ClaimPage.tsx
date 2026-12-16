@@ -1,6 +1,7 @@
 import { Alert, Anchor, Button, Center, Grid, Loader, Stack, Text } from '@mantine/core'
 import { Link, useParams } from 'react-router'
 import { ApiError } from '../../api/client'
+import { AssessmentsPanel } from './AssessmentsPanel'
 import { ClaimHeader } from './ClaimHeader'
 import { IncidentPanel, MoneyPanel, PolicyPanel } from './DetailPanels'
 import { EstimatesPanel } from './EstimatesPanel'
@@ -48,6 +49,7 @@ export function ClaimPage() {
             <IncidentPanel claim={data} />
             <PolicyPanel claim={data} />
             <EstimatesPanel claimId={data.id} />
+            <AssessmentsPanel claim={data} />
             <HistoryPanel claimId={data.id} />
           </Stack>
         </Grid.Col>

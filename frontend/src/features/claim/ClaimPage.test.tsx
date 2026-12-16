@@ -5,13 +5,14 @@ import { describe, expect, it } from 'vitest'
 import { renderWithProviders } from '../../test/render'
 import { server } from '../../test/server'
 import { ClaimPage } from './ClaimPage'
-import { demoClaim, demoEstimates, demoHistory } from './testFixtures'
+import { demoAssessments, demoClaim, demoEstimates, demoHistory } from './testFixtures'
 
 function serveClaim() {
   server.use(
     http.get('/api/v1/claims/12', () => HttpResponse.json(demoClaim)),
     http.get('/api/v1/claims/12/estimates', () => HttpResponse.json(demoEstimates)),
     http.get('/api/v1/claims/12/history', () => HttpResponse.json(demoHistory)),
+    http.get('/api/v1/claims/12/assessments', () => HttpResponse.json(demoAssessments)),
   )
 }
 
@@ -67,6 +68,7 @@ describe('ClaimPage', () => {
       http.get('/api/v1/claims/12', () => HttpResponse.json(demoClaim)),
       http.get('/api/v1/claims/12/estimates', () => new HttpResponse(null, { status: 500 })),
       http.get('/api/v1/claims/12/history', () => HttpResponse.json(demoHistory)),
+      http.get('/api/v1/claims/12/assessments', () => HttpResponse.json(demoAssessments)),
     )
     renderClaimPage()
 
@@ -82,6 +84,15 @@ describe('ClaimPage', () => {
     expect(await screen.findByText('Open → Under review')).toBeInTheDocument()
     expect(screen.getByText('Claim registered')).toBeInTheDocument()
     expect(screen.getByText(/^System ·/)).toBeInTheDocument()
+  })
+
+  it('shows the current assessment', async () => {
+    serveClaim()
+    renderClaimPage()
+
+    expect(await screen.findByText('Partial · 50% liability')).toBeInTheDocument()
+    expect(screen.getByText('₹80,000')).toBeInTheDocument()
+    expect(screen.getByText('Police report records both drivers as partly at fault.')).toBeInTheDocument()
   })
 
   it('says when a claim does not exist', async () => {

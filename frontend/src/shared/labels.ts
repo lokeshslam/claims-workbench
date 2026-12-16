@@ -65,3 +65,7 @@ export function stageActionLabel(from: ClaimStatus, to: ClaimStatus): string {
   if (to === 'UNDER_REVIEW' && from === 'CLOSED') return 'Reopen'
   return actionByTarget[to]
 }
+
+export type Liability = Schemas['AssessmentResponse']['liability']
+
+export const liabilityLabel: Record<Liability, string> = { ACCEPT: 'Accept', PARTIAL: 'Partial', DECLINE: 'Decline' }

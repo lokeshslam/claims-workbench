@@ -514,6 +514,16 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 - **Result:** backend 96 tests; frontend builds.
 - **Deviations from the plan:** none.
 
+### 44. Assessment panel
+- **Asked:** commit Task 2 and start Task 3.
+- **AI did:**
+  - Wrote the page test first. It failed, and the type check flagged the test fixture's `Assessment` type as missing, before any code existed.
+  - Then built the assessment panel. It shows the current decision (liability and share, approved repair cost, reserve set, reasons, notes, who and when), with earlier assessments listed underneath, since assessments are never edited.
+  - It loads separately with its own error state, like estimates and history, and sits between estimates and history, following the review flow.
+  - Updated the existing page tests to serve assessments. The test server fails any request it doesn't expect, so they'd have broken otherwise.
+- **Result:** frontend 32 tests; build and lint clean.
+- **Deviations from the plan:** none.
+
 ---
 
 ## Reflection: AI's effect on pace and quality (to write at the end)

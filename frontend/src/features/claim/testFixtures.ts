@@ -1,4 +1,4 @@
-import type { ClaimDetail, Estimate, StatusChange } from './api'
+import type { Assessment, ClaimDetail, Estimate, StatusChange } from './api'
 
 const inr = (amount: string) => ({ amount, currency: 'INR' })
 
@@ -79,4 +79,19 @@ export const demoHistory: StatusChange[] = [
     changedAt: '2026-12-03T14:00:00Z',
   },
   { id: 1, from: null, to: 'OPEN', reason: 'Claim registered', changedBy: null, changedAt: '2026-12-02T14:00:00Z' },
+]
+
+export const demoAssessments: Assessment[] = [
+  {
+    id: 3,
+    liability: 'PARTIAL',
+    liabilityPercent: 50,
+    approvedAmount: inr('80000.00'),
+    reserveAmount: inr('35000.00'),
+    reserveReason: 'Shared fault: 50% liability, net of excess',
+    acknowledgedWarnings: [],
+    notes: 'Police report records both drivers as partly at fault.',
+    createdBy: { id: 2, name: 'Vikram Mehta' },
+    createdAt: '2026-11-12T09:30:00Z',
+  },
 ]

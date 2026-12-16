@@ -47,3 +47,13 @@ export function useMoveClaim(claimId: number) {
     },
   })
 }
+
+export type Assessment = components['schemas']['AssessmentResponse']
+
+/** Newest first: the first one is the current assessment. */
+export function useAssessments(claimId: number) {
+  return useQuery({
+    queryKey: ['claim', claimId, 'assessments'],
+    queryFn: ({ signal }) => getJson<Assessment[]>(`/api/v1/claims/${claimId}/assessments`, signal),
+  })
+}
