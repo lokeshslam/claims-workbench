@@ -275,6 +275,33 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 - **AI note:** the "reason required" rules for Decline and reopen don't block a move. They're checked when the move is made (slice 4), so the button stays enabled and the dialog asks for the reason.
 - **Deviations from the plan:** none.
 
+### 32. API contract file and generated frontend types
+- **Asked:** commit Task 3 and start Task 4.
+- **AI did:**
+  - Wrote the contract test first. It failed with 404: no `/v3/api-docs` yet.
+  - Added springdoc 3.3.0 and a config that:
+    - marks every field required
+    - writes nullable object fields in the valid OpenAPI 3.1 form
+    - documents `X-Adjuster-Id` on endpoints that need it
+  - Generated `contract/openapi.json`, and moved the test-only endpoint out of `/api/v1` so it isn't in the contract.
+- **Changes to the plan the AI made, after looking at the generated file:**
+  - Response content type was `*/*`. Set to `application/json` with one setting.
+  - `operationId` was `list`, taken from the method name. It would become `list_1`, `list_2`… as more controllers arrive, depending on load order. Renamed the method `listAdjusters`, and updated the Task 5 plan to use `getClaim` and `listEstimates`.
+  - The drift test caught both changes ("The API no longer matches contract/openapi.json"), which shows the safety net works.
+- **AI mistake, a blocker:**
+  - `npm install -D openapi-typescript` failed. The tool needs TypeScript 5, and the project uses TypeScript 7 (chosen by the Vite template).
+  - The AI hadn't checked this when planning: in its springdoc experiment it installed the generator in an empty folder, where the clash couldn't show.
+  - It stopped, found the cause in the npm log, and tested running the generator separately through `npx` before asking.
+- **I decided:** run the generator through `npx` with a pinned version (`openapi-typescript@7.13.0`). It gets its own TypeScript 5, and the app keeps TypeScript 7. Other options considered:
+  - a separate tools package with its own lockfile
+  - downgrading the app to TypeScript 5.9
+  - forcing the install (the AI advised against this)
+- **Why (my reasoning):** _…_
+- **Result:**
+  - The picker now uses the generated `AdjusterResponse` type.
+  - README has an API contract section (including why the generator runs through `npx`) and lists `contract/` in the layout.
+  - Backend 45 tests and frontend 9 tests pass; build and lint are clean.
+
 ---
 
 ## Reflection: AI's effect on pace and quality (to write at the end)

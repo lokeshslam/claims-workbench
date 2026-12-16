@@ -2,12 +2,10 @@ import { Group, Select, Text } from '@mantine/core'
 import { useQuery } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { getJson } from '../api/client'
+import type { components } from '../api/schema'
 import { useCurrentAdjuster } from './adjuster'
 
-interface Adjuster {
-  id: number
-  name: string
-}
+type Adjuster = components['schemas']['AdjusterResponse']
 
 /** "Working as" selector. Stands in for sign-in (ADR 0008); the choice is sent as X-Adjuster-Id. */
 export function AdjusterPicker() {

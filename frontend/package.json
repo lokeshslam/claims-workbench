@@ -9,7 +9,8 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "gen:api": "npx --yes openapi-typescript@7.13.0 ../contract/openapi.json -o src/api/schema.ts"
   },
   "dependencies": {
     "@mantine/core": "^9.9.1",

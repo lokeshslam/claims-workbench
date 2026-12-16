@@ -17,8 +17,9 @@ class AdjusterController {
 		this.adjusters = adjusters;
 	}
 
+	/** Method names become the contract's operationIds, so each one is unique across the API. */
 	@GetMapping
-	List<AdjusterResponse> list() {
+	List<AdjusterResponse> listAdjusters() {
 		return adjusters.findAllByOrderByNameAsc().stream().map(AdjusterResponse::from).toList();
 	}
 }

@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 class WhoAmITestController {
 
-	@GetMapping("/api/v1/test/whoami")
+	@GetMapping("/test/whoami")
 	CurrentAdjuster whoAmI(CurrentAdjuster adjuster) {
 		return adjuster;
 	}

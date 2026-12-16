@@ -2338,13 +2338,14 @@ class ClaimController {
 		this.queries = queries;
 	}
 
+	/** Method names become the contract's operationIds, so each one is unique across the API. */
 	@GetMapping("/{claimId}")
-	ClaimDetailResponse detail(@PathVariable long claimId, CurrentAdjuster adjuster) {
+	ClaimDetailResponse getClaim(@PathVariable long claimId, CurrentAdjuster adjuster) {
 		return queries.detail(claimId);
 	}
 
 	@GetMapping("/{claimId}/estimates")
-	List<EstimateResponse> estimates(@PathVariable long claimId, CurrentAdjuster adjuster) {
+	List<EstimateResponse> listEstimates(@PathVariable long claimId, CurrentAdjuster adjuster) {
 		return queries.estimates(claimId);
 	}
 }

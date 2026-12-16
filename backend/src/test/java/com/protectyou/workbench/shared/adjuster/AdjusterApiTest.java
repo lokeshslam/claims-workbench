@@ -38,7 +38,7 @@ class AdjusterApiTest {
 	void resolvesTheAdjusterFromTheHeader() throws Exception {
 		Long id = insertAdjuster("Ananya Test");
 
-		mockMvc.perform(get("/api/v1/test/whoami").header("X-Adjuster-Id", id))
+		mockMvc.perform(get("/test/whoami").header("X-Adjuster-Id", id))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.id").value(id))
 				.andExpect(jsonPath("$.name").value("Ananya Test"));
@@ -46,7 +46,7 @@ class AdjusterApiTest {
 
 	@Test
 	void rejectsAMissingHeader() throws Exception {
-		mockMvc.perform(get("/api/v1/test/whoami"))
+		mockMvc.perform(get("/test/whoami"))
 				.andExpect(status().isUnauthorized())
 				.andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
 				.andExpect(jsonPath("$.code").value("UNKNOWN_ADJUSTER"))
@@ -56,7 +56,7 @@ class AdjusterApiTest {
 
 	@Test
 	void rejectsAnUnknownAdjuster() throws Exception {
-		mockMvc.perform(get("/api/v1/test/whoami").header("X-Adjuster-Id", "999999"))
+		mockMvc.perform(get("/test/whoami").header("X-Adjuster-Id", "999999"))
 				.andExpect(status().isUnauthorized())
 				.andExpect(jsonPath("$.code").value("UNKNOWN_ADJUSTER"))
 				.andExpect(jsonPath("$.detail").value("No adjuster with id 999999"));
@@ -64,7 +64,7 @@ class AdjusterApiTest {
 
 	@Test
 	void rejectsANonNumericHeader() throws Exception {
-		mockMvc.perform(get("/api/v1/test/whoami").header("X-Adjuster-Id", "abc"))
+		mockMvc.perform(get("/test/whoami").header("X-Adjuster-Id", "abc"))
 				.andExpect(status().isUnauthorized())
 				.andExpect(jsonPath("$.code").value("UNKNOWN_ADJUSTER"))
 				.andExpect(jsonPath("$.detail").value("X-Adjuster-Id must be a number"));
