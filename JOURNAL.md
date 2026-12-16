@@ -3,7 +3,9 @@
 A running log of how I used AI on this project: what I asked, what it proposed, what I decided, and where I overrode or corrected it.
 
 - **Tool:** Claude Code (Claude Opus 5.5)
-- **Way of working:** for each decision, Claude proposes 2–3 options with trade-offs and a recommendation, and I choose. For each build slice, Claude implements, I review the changes, and I commit.
+- **Way of working:**
+  - **Decisions:** Claude proposes 2–3 options with trade-offs and a recommendation, and I choose.
+  - **Build tasks:** Claude implements test-first, adds a factual entry here, and stops. I review, add my reasoning, and tell Claude whether to commit.
 
 ## Entry template
 
@@ -96,12 +98,143 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
   - **Section 4:** changed "allowed stages" from a plain list to `{to, allowed, blockedReason}`, so the UI can explain disabled buttons.
 - **I checked:** that `Idempotency-Key` was in the design to stop duplicate messages. It was (section 3). Claude explained why stage changes and assessments don't need it: the version check already rejects a duplicate.
 - **AI estimate:** 4–5 hours for the whole design, over the 2–3 hour target. Agreed to cut from the bottom of the build order if needed.
-- **Rules the AI added while writing the spec, never discussed** (to review):
+- **Rules the AI added while writing the spec, never discussed:**
   - The reserve is released when a claim is Declined or Closed.
   - A payment can't exceed outstanding.
   - Payable amount = approved × liability % − excess.
   - Only Warning-severity warnings need acknowledging.
   - Default caseload sort is longest-waiting first.
   - An unknown adjuster gets 401.
+- **I decided:** after reviewing them, keep all six.
 - **Why (my reasoning):** _…_
 - **Time spent:** _…_
+
+---
+
+## 2026-12-16: slice 1, project skeleton
+
+### 16. Build plan and way of working
+- **Asked:** for the build plan.
+- **AI proposed:**
+  - A roadmap of all 9 slices plus a detailed, full-code plan for slice 1 only. The planning method's default is full code for every slice up front, but that would go stale as soon as a slice changed my mind about the next one.
+  - Plans saved in `docs/plans/`, not the method's default `docs/superpowers/plans/`.
+- **I decided:**
+  - Build step by step in this session, not with background agents.
+  - Claude commits after I review each task.
+  - Building on `main` is fine.
+- **Why (my reasoning):** _…_
+
+### 17. Backend and local database (commit `c84806e`)
+- **AI did:**
+  - Generated Spring Boot 4.2 on Java 25 with Spring Initializr.
+  - Wrote the health test first. It failed (no database details in the health response), then passed after configuration.
+  - Added Postgres 18 in Docker on port 5434.
+- **Correction:** the generated test database image was `postgres:latest`; pinned to `postgres:18-alpine` to match Docker Compose.
+
+### 18. Frontend shell (commit `d8c8bd9`)
+- **AI did:**
+  - React + Vite + Mantine + TanStack Query.
+  - Tests use MSW as a fake backend; an unexpected request fails the test.
+  - Header badge showing backend health, written test-first: 3 tests (up, reported down, unreachable).
+- **AI worry that turned out unfounded:** it expected MSW 3 and planned for possible changes. npm installed MSW 2.15 (and Vitest 4), probably the newest versions compatible with the rest, so the planned code worked as written.
+
+### 19. End-to-end check and README (commit `59a4c98`)
+- **AI did:**
+  - Ran database, backend and frontend together and confirmed the health check through the frontend's proxy.
+  - Stopped the backend: the proxy returned 502, which the badge shows as "Backend unavailable".
+  - Wrote the README run steps and followed them.
+- **Browser check (mine):** _…_
+- **Time spent on slice 1:** _…_
+
+---
+
+## 2026-12-16: slice 2, foundations
+
+### 20. Slice 2 plan (commit `287d79a`)
+- **AI proposed:** 6 tasks and 6 decisions:
+  1. `GET /adjusters` needs no header.
+  2. A local run loads sample data automatically.
+  3. `Money` rejects more than 2 decimals instead of rounding.
+  4. Each integration test is rolled back.
+  5. Spring's own errors get a `code` too.
+  6. The picker defaults to the first adjuster.
+- **AI checked before writing code:** that Spring 7 names status 422 `UNPROCESSABLE_CONTENT` (the old name is deprecated), and that Mantine 9 has a test mode.
+- **I decided:** confirmed all six decisions.
+- **Why (my reasoning):** _…_
+
+### 21. Database schema (commit `039abaa`)
+- **AI did:**
+  - All ten tables in one Flyway migration, with database-enforced rules:
+    - exact money columns
+    - reserve ≥ paid
+    - allowed values for stages, markets and loss types
+    - a unique message idempotency key
+  - A shared `@IntegrationTest` annotation, so all integration tests reuse one Spring context and one Postgres container.
+
+### 22. Sample data (commit `cf5c0cc`)
+- **AI did:**
+  - 3 adjusters, 6 repairers and 25 claims across six markets, loaded only by the `local` profile.
+  - Demo claim MC-2026-0012 has two estimates (₹62,000, then ₹85,000) against a ₹70,000 reserve.
+  - Other claims cover each warning, and claim 14 has a failed message to the repairer that always fails.
+  - A test loads the sample data the way a local run does, so a broken seed file fails the build.
+
+### 23. Money type (commit `c6e522d`)
+- **AI did:**
+  - `Money` with exactly two decimals.
+  - It rejects an amount like `10.005` instead of silently rounding, and refuses to combine different currencies.
+  - 8 unit tests that run in 0.05 s with no Spring.
+
+### 24. Error format, adjusters API, `X-Adjuster-Id` (commit `f2a87d3`)
+- **AI did:**
+  - Every error is RFC 9457 problem details with a `code`.
+  - A missing, non-numeric or unknown adjuster gets 401 `UNKNOWN_ADJUSTER`.
+  - Updated design.md for decision 1.
+  - Backend at 21 tests.
+
+### 25. Frontend sends the chosen adjuster (commit `0a07ed0`)
+- **AI did:**
+  - Chosen adjuster kept in `localStorage`, read with React's `useSyncExternalStore`; no global state library.
+  - The API client adds `X-Adjuster-Id` once someone is chosen.
+  - Ran the type check a task earlier than planned so test-file type errors would surface sooner.
+
+### 26. "Working as" picker (commit `99d32f5`)
+- **AI mistake, caught by a failing test:**
+  - The planned tests found the picker by its label, and failed with "Found multiple elements".
+  - Root cause, from inspecting the failure output: Mantine gives both the input and its option list the label "Working as". The component itself was correct.
+  - Fixed by changing only the test, to find the picker by role (`combobox`).
+- **What the AI should have done:** it had noticed this risk while writing the plan and still planned the label-based query.
+- **Browser check (mine):** _…_
+- **Time spent on slice 2:** _…_
+
+---
+
+## 2026-12-16: slice 3, planning
+
+### 27. Slice 3 plan (claim page)
+- **AI tested before planning:** a throwaway experiment on a copy of the backend, checking what springdoc actually produces. It found:
+  - JSpecify `@Nullable` is ignored.
+  - Nullable object fields come out as `{"type": "null", "$ref": …}`, which no value can satisfy.
+  - No field is marked required, so every generated TypeScript field would be optional.
+
+  The plan adds a contract customizer. The AI confirmed in the experiment that it gives correct types: required fields, `X | null` where nullable. It also confirmed springdoc 3.3.0 is built against Spring Boot 4.2.0, so the fallback in ADR 0013 isn't needed.
+- **AI fixed its own plan after writing it:** an unused import (with a note telling the reader to delete it, instead of just removing it), and an odd button label for a stage that is never a target.
+- **AI proposed:** 7 tasks and 8 decisions, including:
+  - The estimate-gap warning shows only before a decision.
+  - Amounts travel as strings in JSON.
+  - Blocked reasons appear as visible text, not hover tooltips.
+- **I decided:** _… (pending review)_
+- **Why (my reasoning):** _…_
+
+### 28. The journal fell behind
+- **What happened:** I noticed the journal hadn't changed during slices 1 and 2 and asked about it. Only the design-session entries existed. The AI had ended every task with "review, journal, commit", but only the commits happened, and it never pointed out that the journal was falling behind.
+- **I decided:** the AI adds a factual entry at the end of every task, before asking to commit. I add my reasoning.
+- **Why (my reasoning):** _…_
+
+---
+
+## Reflection: AI's effect on pace and quality (to write at the end)
+
+- Where AI saved the most time: _…_
+- Where AI was wrong, and how it was caught: _…_
+- Where I overrode AI, and whether that was right in hindsight: _…_
+- What I would do differently next time: _…_
