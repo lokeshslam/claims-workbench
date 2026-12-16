@@ -262,6 +262,19 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 - **AI note:** for Declined or Closed claims the method returns zeros without checking the currencies against each other. That's harmless, since nothing is calculated, but it means a currency mismatch on a closed claim would go unnoticed.
 - **Deviations from the plan:** none.
 
+### 31. Claim lifecycle rules
+- **Asked:** commit Task 2 and start Task 3.
+- **AI did:**
+  - Wrote 6 unit tests first: they failed to compile.
+  - Then wrote `ClaimLifecycle` in the claims module: the next stages from each stage, exactly as approved in the design.
+  - Blocked moves, each with a reason:
+    - Approve without an accepting assessment
+    - Approve without a reserve
+    - Settle with nothing outstanding
+  - All 6 tests passed in 0.04 s.
+- **AI note:** the "reason required" rules for Decline and reopen don't block a move. They're checked when the move is made (slice 4), so the button stays enabled and the dialog asks for the reason.
+- **Deviations from the plan:** none.
+
 ---
 
 ## Reflection: AI's effect on pace and quality (to write at the end)
