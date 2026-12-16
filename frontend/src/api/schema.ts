@@ -116,6 +116,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/claims/{claimId}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listMessages"];
+        put?: never;
+        post: operations["sendMessage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/claims/{claimId}/transitions": {
         parameters: {
             query?: never;
@@ -252,6 +268,27 @@ export interface components {
             location: string;
             /** @enum {string} */
             lossType: "OWN_DAMAGE" | "THIRD_PARTY" | "THEFT" | "FIRE" | "WATER_DAMAGE";
+        };
+        MessageRequest: {
+            body: string;
+        };
+        MessageResponse: {
+            /** Format: int32 */
+            attempts: number;
+            body: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            deliveredAt: string | null;
+            /** @enum {string} */
+            direction: "OUTBOUND" | "INBOUND";
+            /** Format: int64 */
+            id: number;
+            lastError: string | null;
+            repairer: components["schemas"]["RepairerResponse"];
+            sentBy: components["schemas"]["AdjusterResponse"] | null;
+            /** @enum {string} */
+            status: "SENDING" | "DELIVERED" | "FAILED" | "RECEIVED";
         };
         MoneyResponse: {
             amount: string;
@@ -545,6 +582,62 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StatusChangeResponse"][];
+                };
+            };
+        };
+    };
+    listMessages: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description The adjuster making the request (ADR 0008) */
+                "X-Adjuster-Id": number;
+            };
+            path: {
+                claimId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResponse"][];
+                };
+            };
+        };
+    };
+    sendMessage: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description One key per message draft. Sending the same draft again with the same key returns the original message. */
+                "Idempotency-Key": string;
+                /** @description The adjuster making the request (ADR 0008) */
+                "X-Adjuster-Id": number;
+            };
+            path: {
+                claimId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MessageRequest"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResponse"];
                 };
             };
         };

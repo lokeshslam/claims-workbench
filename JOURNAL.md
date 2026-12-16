@@ -701,6 +701,28 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 - **I decided:** started Task 1 without changing any of the 8 decisions.
 - **Why (my reasoning):** _…_
 
+### 54. Send and list repairer messages
+- **Asked:** commit the plan and start Task 1.
+- **AI did:**
+  - Wrote 8 API tests first. All 8 failed, because nothing was mapped yet. The unknown-claim test checks the error text, so Spring's own 404 ("No static resource…") couldn't pass it by accident.
+  - **Claims module:** added `ClaimDirectory`, read-only lookups that let other modules find a claim's number, repairer and currency without touching the claims tables.
+  - **New messaging module:**
+    - `RepairerMessage` maps the existing table.
+    - `MessageQueue` holds the Postgres-specific SQL: an insert that does nothing if the claim already has that key, and the locking query the sender will use in Task 2.
+    - `MessageService` and `MessageController` handle the rest.
+  - **Sending:**
+    - Returns 202 with the message in status Sending.
+    - Repeating a send with the same key returns the original message, while the same key with different text gets 422 `IDEMPOTENCY_KEY_REUSED`.
+    - A missing key gets 400 on `Idempotency-Key`, and a claim with no repairer gets 422 `NO_REPAIRER`.
+  - Regenerated the contract and frontend types; both changes are additions only, and the contract documents the key header as required. Added `NO_REPAIRER` to design.md.
+- **Result:** all 8 passed on the first run. Backend 121 tests, as the plan predicted; frontend 45, build clean.
+- **Checked against the real app** (backend restarted with this code):
+  - **Claim 12:** its seeded delivered message and reply read back correctly.
+  - **Claim 14:** its seeded Failed message to Speedline Motors shows 5 attempts and the error.
+  - **A claim with no repairer** (MC-2026-0003) is refused with `NO_REPAIRER`. Nothing was stored.
+- **Deviations from the plan:** none.
+- **Why (my reasoning):** _…_
+
 ---
 
 ## Reflection: AI's effect on pace and quality (to write at the end)
