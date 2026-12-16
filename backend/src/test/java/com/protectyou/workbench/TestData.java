@@ -56,13 +56,17 @@ public class TestData {
 				values (?, ?, ?::numeric, 'Test estimate', ?::timestamptz)""", claimId, repairerId, amount, receivedAt);
 	}
 
-	/** An assessment with the given liability (ACCEPT, PARTIAL or DECLINE); amounts don't matter to the read side. */
+	/** An assessment with the given liability (ACCEPT, PARTIAL or DECLINE) and no approved amount. */
 	public void assessment(long claimId, String liability, long adjusterId) {
+		assessment(claimId, liability, "DECLINE".equals(liability) ? 0 : 100, "0.00", adjusterId);
+	}
+
+	public void assessment(long claimId, String liability, int liabilityPercent, String approvedAmount, long adjusterId) {
 		jdbc.update("""
 				insert into assessment (claim_id, liability, liability_percent, approved_amount, reserve_amount,
 				                        created_by, created_at)
-				values (?, ?, ?, 0, 0, ?, now())""",
-				claimId, liability, "DECLINE".equals(liability) ? 0 : 100, adjusterId);
+				values (?, ?, ?, ?::numeric, 0, ?, now())""",
+				claimId, liability, liabilityPercent, approvedAmount, adjusterId);
 	}
 
 	public static final class ClaimSpec {

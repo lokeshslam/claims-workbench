@@ -2,6 +2,7 @@ package com.protectyou.workbench.claims;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import static com.protectyou.workbench.claims.ClaimStatus.APPROVED;
 import static com.protectyou.workbench.claims.ClaimStatus.AWAITING_INFO;
@@ -34,15 +35,25 @@ public final class ClaimLifecycle {
 		return NEXT.get(from).stream().map(to -> option(to, facts)).toList();
 	}
 
+	/** The option for moving from one stage to another, or empty when it isn't a next stage at all. */
+	public static Optional<StageOption> option(ClaimStatus from, ClaimStatus to, LifecycleFacts facts) {
+		return options(from, facts).stream().filter(option -> option.to() == to).findFirst();
+	}
+
+	/** Declining and reopening need a written reason (design.md section 2.4). */
+	public static boolean requiresReason(ClaimStatus from, ClaimStatus to) {
+		return to == DECLINED || (from == CLOSED && to == UNDER_REVIEW);
+	}
+
 	private static StageOption option(ClaimStatus to, LifecycleFacts facts) {
 		if (to == APPROVED && !facts.hasApprovingAssessment()) {
-			return StageOption.blocked(to, "Record an assessment that accepts liability first");
+			return StageOption.blocked(to, "ASSESSMENT_REQUIRED", "Record an assessment that accepts liability first");
 		}
 		if (to == APPROVED && !facts.reserveAboveZero()) {
-			return StageOption.blocked(to, "Set a reserve above zero first");
+			return StageOption.blocked(to, "TRANSITION_NOT_ALLOWED", "Set a reserve above zero first");
 		}
 		if (to == SETTLED && !facts.hasOutstanding()) {
-			return StageOption.blocked(to, "Nothing is outstanding to pay");
+			return StageOption.blocked(to, "TRANSITION_NOT_ALLOWED", "Nothing is outstanding to pay");
 		}
 		return StageOption.allowed(to);
 	}

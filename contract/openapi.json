@@ -278,6 +278,13 @@
           "paid" : {
             "$ref" : "#/components/schemas/MoneyResponse"
           },
+          "payable" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/MoneyResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
           "potential" : {
             "$ref" : "#/components/schemas/MoneyResponse"
           },
@@ -285,7 +292,7 @@
             "$ref" : "#/components/schemas/MoneyResponse"
           }
         },
-        "required" : [ "latestEstimate", "outstanding", "paid", "potential", "reserve" ]
+        "required" : [ "latestEstimate", "outstanding", "paid", "payable", "potential", "reserve" ]
       },
       "PolicyResponse" : {
         "type" : "object",

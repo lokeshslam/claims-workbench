@@ -1,5 +1,6 @@
 package com.protectyou.workbench.assessments;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 
 import jakarta.persistence.Entity;
@@ -24,6 +25,10 @@ class Assessment {
 	@Enumerated(EnumType.STRING)
 	private Liability liability;
 
+	private int liabilityPercent;
+
+	private BigDecimal approvedAmount;
+
 	private Instant createdAt;
 
 	protected Assessment() {
@@ -31,5 +36,13 @@ class Assessment {
 
 	Liability getLiability() {
 		return liability;
+	}
+
+	int getLiabilityPercent() {
+		return liabilityPercent;
+	}
+
+	BigDecimal getApprovedAmount() {
+		return approvedAmount;
 	}
 }

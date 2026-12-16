@@ -39,6 +39,7 @@ export const demoClaim: ClaimDetail = {
     outstanding: inr('70000.00'),
     potential: inr('495000.00'),
     latestEstimate: inr('85000.00'),
+    payable: null,
   },
   warnings: [
     { code: 'ESTIMATE_EXCEEDS_RESERVE', severity: 'WARNING', message: 'Latest estimate exceeds the reserve by', amount: inr('15000.00') },

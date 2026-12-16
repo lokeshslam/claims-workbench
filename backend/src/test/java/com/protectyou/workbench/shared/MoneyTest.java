@@ -70,4 +70,18 @@ class MoneyTest {
 		assertThat(Money.of("-15000", "INR").atLeastZero()).isEqualTo(Money.zero("INR"));
 		assertThat(Money.of("15000", "INR").atLeastZero()).isEqualTo(Money.of("15000", "INR"));
 	}
+
+	@Test
+	void takesAPercentageRoundingHalfUpToThePaisa() {
+		assertThat(Money.of("80000", "INR").percent(50)).isEqualTo(Money.of("40000", "INR"));
+		assertThat(Money.of("100.01", "INR").percent(50)).isEqualTo(Money.of("50.01", "INR"));
+	}
+
+	@Test
+	void picksTheSmallerOfTwoAmounts() {
+		assertThat(Money.of("35000", "INR").min(Money.of("60000", "INR"))).isEqualTo(Money.of("35000", "INR"));
+		assertThat(Money.of("60000", "INR").min(Money.of("35000", "INR"))).isEqualTo(Money.of("35000", "INR"));
+		assertThatThrownBy(() -> Money.of("1", "INR").min(Money.of("1", "SGD")))
+				.isInstanceOf(CurrencyMismatchException.class);
+	}
 }

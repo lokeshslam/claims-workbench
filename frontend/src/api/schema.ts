@@ -115,6 +115,7 @@ export interface components {
             latestEstimate: components["schemas"]["MoneyResponse"] | null;
             outstanding: components["schemas"]["MoneyResponse"];
             paid: components["schemas"]["MoneyResponse"];
+            payable: components["schemas"]["MoneyResponse"] | null;
             potential: components["schemas"]["MoneyResponse"];
             reserve: components["schemas"]["MoneyResponse"];
         };

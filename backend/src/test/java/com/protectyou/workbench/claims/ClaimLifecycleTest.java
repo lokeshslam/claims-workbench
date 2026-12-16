@@ -42,6 +42,7 @@ class ClaimLifecycleTest {
 		StageOption approve = option(UNDER_REVIEW, APPROVED, new LifecycleFacts(false, true, true));
 
 		assertThat(approve.allowed()).isFalse();
+		assertThat(approve.blockedCode()).isEqualTo("ASSESSMENT_REQUIRED");
 		assertThat(approve.blockedReason()).isEqualTo("Record an assessment that accepts liability first");
 	}
 
@@ -50,6 +51,7 @@ class ClaimLifecycleTest {
 		StageOption approve = option(UNDER_REVIEW, APPROVED, new LifecycleFacts(true, false, true));
 
 		assertThat(approve.allowed()).isFalse();
+		assertThat(approve.blockedCode()).isEqualTo("TRANSITION_NOT_ALLOWED");
 		assertThat(approve.blockedReason()).isEqualTo("Set a reserve above zero first");
 	}
 
@@ -58,6 +60,7 @@ class ClaimLifecycleTest {
 		StageOption approve = option(UNDER_REVIEW, APPROVED, ALL_MET);
 
 		assertThat(approve.allowed()).isTrue();
+		assertThat(approve.blockedCode()).isNull();
 		assertThat(approve.blockedReason()).isNull();
 	}
 
@@ -66,7 +69,16 @@ class ClaimLifecycleTest {
 		StageOption settle = option(APPROVED, SETTLED, new LifecycleFacts(true, true, false));
 
 		assertThat(settle.allowed()).isFalse();
+		assertThat(settle.blockedCode()).isEqualTo("TRANSITION_NOT_ALLOWED");
 		assertThat(settle.blockedReason()).isEqualTo("Nothing is outstanding to pay");
+	}
+
+	@Test
+	void requiresAReasonToDeclineOrReopen() {
+		assertThat(ClaimLifecycle.requiresReason(UNDER_REVIEW, DECLINED)).isTrue();
+		assertThat(ClaimLifecycle.requiresReason(CLOSED, UNDER_REVIEW)).isTrue();
+		assertThat(ClaimLifecycle.requiresReason(OPEN, UNDER_REVIEW)).isFalse();
+		assertThat(ClaimLifecycle.requiresReason(UNDER_REVIEW, APPROVED)).isFalse();
 	}
 
 	@Test

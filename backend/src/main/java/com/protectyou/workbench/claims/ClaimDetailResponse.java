@@ -68,7 +68,8 @@ public record ClaimDetailResponse(
 			MoneyResponse paid,
 			MoneyResponse outstanding,
 			MoneyResponse potential,
-			@Schema(nullable = true) MoneyResponse latestEstimate) {
+			@Schema(nullable = true) MoneyResponse latestEstimate,
+			@Schema(nullable = true) MoneyResponse payable) {
 	}
 
 	public record WarningResponse(

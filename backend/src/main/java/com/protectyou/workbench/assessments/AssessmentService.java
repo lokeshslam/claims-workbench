@@ -1,7 +1,11 @@
 package com.protectyou.workbench.assessments;
 
+import java.util.Optional;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import com.protectyou.workbench.shared.Money;
 
 /** The assessments module's public face. */
 @Service
@@ -19,5 +23,14 @@ public class AssessmentService {
 		return assessments.findFirstByClaimIdOrderByCreatedAtDescIdDesc(claimId)
 				.map(assessment -> assessment.getLiability() != Liability.DECLINE)
 				.orElse(false);
+	}
+
+	/** What to pay on settlement, from the current assessment; empty when no assessment accepts liability. */
+	@Transactional(readOnly = true)
+	public Optional<Money> payable(long claimId, Money excess, Money outstanding) {
+		return assessments.findFirstByClaimIdOrderByCreatedAtDescIdDesc(claimId)
+				.filter(assessment -> assessment.getLiability() != Liability.DECLINE)
+				.map(assessment -> Payable.of(new Money(assessment.getApprovedAmount(), excess.currency()),
+						assessment.getLiabilityPercent(), excess, outstanding));
 	}
 }

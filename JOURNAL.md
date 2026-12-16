@@ -386,6 +386,19 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 - **I decided:** started Task 1 without changing any of the 7 decisions. That keeps `localStorage` and the private-window demo, rather than switching to per-tab storage.
 - **Why (my reasoning):** _…_
 
+### 37. Suggested payment amount and shared rule checking
+- **Asked:** commit the plan and start Task 1.
+- **AI did:**
+  - Wrote the unit tests first; they failed to compile on 5 missing pieces.
+  - Added `Money.percent` (the one place money is rounded, half-up, and documented as such) and `Money.min`.
+  - Added `Payable`: approved × liability % − excess, never below zero, never more than outstanding.
+  - Gave each blocked stage an error code, and added "reason required" for Decline and Reopen.
+  - Wrote the payable API test first. It failed because the field didn't exist yet.
+  - Moved the rule evaluation out of the read service into `ClaimEvaluator`, so the stage change endpoint (Task 2) checks moves against exactly the same facts the page shows.
+- **Safety net worked:** after the contract update, the frontend's type check failed. The demo-claim test fixture was missing the new `payable` field. Generated types catching a backend change before any test ran is what ADR 0013 was for.
+- **Result:** backend 63 tests, frontend 25 tests, build clean. All 25 sample claims still load through the refactored code.
+- **Deviations from the plan:** none.
+
 ---
 
 ## Reflection: AI's effect on pace and quality (to write at the end)

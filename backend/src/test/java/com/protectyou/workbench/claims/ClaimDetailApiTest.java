@@ -104,7 +104,16 @@ class ClaimDetailApiTest {
 
 		getClaim(claimId)
 				.andExpect(jsonPath("$.repairer").value(nullValue()))
-				.andExpect(jsonPath("$.money.latestEstimate").value(nullValue()));
+				.andExpect(jsonPath("$.money.latestEstimate").value(nullValue()))
+				.andExpect(jsonPath("$.money.payable").value(nullValue()));
+	}
+
+	@Test
+	void suggestsWhatToPayFromTheCurrentAssessment() throws Exception {
+		long claimId = data.insert(data.claimFor(adjusterId).status("APPROVED").reserve("60000.00"));
+		data.assessment(claimId, "ACCEPT", 100, "60000.00", adjusterId);
+
+		getClaim(claimId).andExpect(jsonPath("$.money.payable.amount").value("55000.00"));
 	}
 
 	@Test

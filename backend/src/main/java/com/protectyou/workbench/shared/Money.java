@@ -54,6 +54,17 @@ public record Money(BigDecimal amount, String currency) {
 		return amount.signum() < 0 ? zero(currency) : this;
 	}
 
+	/** This amount × percent / 100, rounded half-up to two places. The only place Money rounds, and it says so. */
+	public Money percent(int percent) {
+		return new Money(amount.multiply(BigDecimal.valueOf(percent)).divide(BigDecimal.valueOf(100), 2,
+				RoundingMode.HALF_UP), currency);
+	}
+
+	public Money min(Money other) {
+		requireSameCurrency(other);
+		return amount.compareTo(other.amount) <= 0 ? this : other;
+	}
+
 	private void requireSameCurrency(Money other) {
 		if (!currency.equals(other.currency)) {
 			throw new CurrencyMismatchException(currency, other.currency);
