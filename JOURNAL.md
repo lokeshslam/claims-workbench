@@ -602,7 +602,6 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
       - counts Warnings with the existing `CoverageChecker`
 - **Result:** all 13 passed on the first run. Backend 110 tests (97 + 13), frontend 36, build clean.
 - **Deviation from the plan:** the plan regenerated the API contract only in Task 2. But the new endpoint made the contract check fail (109 of 110), so this commit would have broken the build. The AI regenerated the contract and the frontend types in this task; both changes are additions only. The lesson: a task that changes the API regenerates the contract in the same task.
-- **Why (my reasoning):** _…_
 
 ### 49. Workload totals, and SQL checked against Java
 - **Asked:** commit Task 1 and start Task 2.
@@ -619,7 +618,6 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
   - Ran the totals query read-only on my local database: Ananya has 11 INR claims (₹6,85,000 outstanding, ₹36,85,000 potential) and no other currency.
 - **Result:** backend 113 tests (110 + 3), as the plan predicted; frontend 36, build clean.
 - **Deviations from the plan:** none. (The contract had already been regenerated once, in Task 1.)
-- **Why (my reasoning):** _…_
 
 ### 50. Caseload page
 - **Asked:** commit Task 2 and start Task 3.
@@ -642,7 +640,6 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 - **AI observation, not changed:** a back link on the claim page would make the demo flow smoother. It wasn't in the plan, so it's my call.
 - **Result:** frontend 42 tests (36 + 6), build clean, lint clean with 0 warnings. Backend unchanged at 113.
 - **Deviations from the plan:** the search works through a delayed function instead of an effect, and there is 1 extra test. So the frontend count after Task 4 should be 43, not the planned 42.
-- **Why (my reasoning):** _…_
 
 ### 51. Back link from a claim to the caseload
 - **Asked:** commit Task 3 and add the back link (my answer to the observation in entry 50).
@@ -729,7 +726,6 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
   - **Claim 14:** its seeded Failed message to Speedline Motors shows 5 attempts and the error.
   - **A claim with no repairer** (MC-2026-0003) is refused with `NO_REPAIRER`. Nothing was stored.
 - **Deviations from the plan:** none.
-- **Why (my reasoning):** _…_
 
 ### 55. Background delivery, retries and Retry
 - **Asked:** commit Task 1 and start Task 2.
@@ -754,7 +750,6 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
   - **Retry:** claim 14's Failed message to Speedline Motors went back to Sending. Its attempts then climbed 1 → 4 at growing gaps, and it was Failed again after 5, about 40 s later: the same state as its seed.
   - This left one new delivered message on MC-2026-0009 in my local data.
 - **Deviations from the plan:** the write-before-lookup moved from the sender into the queue, and part of Task 5's real-app check was done now.
-- **Why (my reasoning):** _…_
 
 ### 56. Replies from the repairer
 - **Asked:** commit Task 2 and start Task 3.
@@ -774,7 +769,6 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
   - **A plain reply** from Western Express Garage appears in MC-2026-0009's thread, after the message sent there in entry 55.
   - **Not tried here:** the revised-estimate path changes a claim's warnings, so it was left for Task 5's planned check.
 - **Deviations from the plan:** none.
-- **Why (my reasoning):** _…_
 
 ### 57. Messages panel
 - **Asked:** commit Task 3 and start Task 4.
@@ -793,7 +787,6 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 - **Result:** all 6 passed on the first run. Frontend 51 tests, as the plan predicted; build clean, lint with 0 warnings. Backend unchanged at 138.
 - **Deviations from the plan:** none.
 - **My look at the panel in the browser** (optional now; the full demo check is in Task 5): _…_
-- **Why (my reasoning):** _…_
 
 ### 58. Simulated repairer reply, completing the demo flow
 - **Asked:** commit Task 4 and start Task 5.
@@ -816,7 +809,6 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
   - Most of the real-app check was done in Tasks 2 and 3, not here.
 - **My browser check (the full demo flow on MC-2026-0012, plan Task 5 Step 4):** _…_
 - **Time spent on slice 7:** _…_
-- **Why (my reasoning):** _…_
 
 ---
 
@@ -870,7 +862,6 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
   - **A text file named `.pdf`** got 415 `UNSUPPORTED_FILE_TYPE`.
   - **Delete:** returned 204, the list is empty, and the file is gone from disk. Nothing was left behind.
 - **Deviations from the plan:** the contract fallback was needed, and the backend half of Task 2's real-app check was done now.
-- **Why (my reasoning):** _…_
 
 ### 61. Documents panel
 - **Asked:** commit Task 1 and start Task 2.
@@ -888,7 +879,6 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 - **Deviations from the plan:** the download test's reply body.
 - **My browser check (attach a PDF to MC-2026-0012, download it, delete it; Upload disabled while busy):** _…_
 - **Time spent on slice 8:** _…_
-- **Why (my reasoning):** _…_
 
 ---
 
@@ -944,7 +934,6 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
   - It first claimed every task in slices 6–8 matched its predicted test count. Slice 6's frontend tasks didn't (entries 50 and 52), and the line now says so.
 - **Not yet checked:** the walkthrough's numbers for the assessment and the suggested payment (steps 4–5). Task 2 checks them against fresh data.
 - **Deviations from the plan:** the slice headings, and the split "overrode" list.
-- **Why (my reasoning):** _…_
 
 ### 64. Clean-clone run-through
 - **Asked:** commit Task 1 and start Task 2.
@@ -972,7 +961,6 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 - **Limits of this check:** Maven and npm downloads on this machine are shared, so the run proves the repository is complete, not that a machine with nothing cached would work. Ports 8080 and 5173 are fixed, so the clone needed my servers stopped.
 - **Deviations from the plan:** none.
 - **Time spent on slice 9:** _…_
-- **Why (my reasoning):** _…_
 
 ---
 
@@ -1019,7 +1007,6 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
   - **A small tidy-up:** the "same stages in any order" comparison the URL code already used is now one shared function, also used by the menu.
 - **Result:** all new tests passed on the first run. Frontend 62 tests, as the plan predicted; build clean, lint with 0 warnings. The running app serves the new title, and the health check still answers through it.
 - **Deviations from the plan:** none.
-- **Why (my reasoning):** _…_
 
 ### 67. Stage tiles and money tiles
 - **Asked:** commit Task 1 and start Task 2.
@@ -1035,7 +1022,6 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 - **Deviations from the plan:** none.
 - **My browser check** (the plan's Task 2 Step 6, including stopping the backend to see the red bar): _…_
 - **Time spent on slice 10:** _…_
-- **Why (my reasoning):** _…_
 
 ---
 
