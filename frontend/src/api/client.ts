@@ -1,0 +1,41 @@
+/** RFC 9457 problem details, plus the `code` field every backend error carries. */
+export interface ProblemDetail {
+  type?: string
+  title?: string
+  status?: number
+  detail?: string
+  code?: string
+}
+
+export class ApiError extends Error {
+  readonly status: number
+  readonly code: string | undefined
+  readonly problem: ProblemDetail | undefined
+
+  constructor(status: number, problem?: ProblemDetail) {
+    super(problem?.detail ?? problem?.title ?? `Request failed with status ${status}`)
+    this.name = 'ApiError'
+    this.status = status
+    this.code = problem?.code
+    this.problem = problem
+  }
+}
+
+/** GET a JSON resource from the backend. Throws ApiError for any non-2xx response. */
+export async function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
+  const response = await fetch(new URL(path, window.location.origin), {
+    headers: { Accept: 'application/json' },
+    signal,
+  })
+  if (!response.ok) throw new ApiError(response.status, await readProblem(response))
+  return (await response.json()) as T
+}
+
+async function readProblem(response: Response): Promise<ProblemDetail | undefined> {
+  if (!response.headers.get('content-type')?.includes('json')) return undefined
+  try {
+    return (await response.json()) as ProblemDetail
+  } catch {
+    return undefined
+  }
+}
