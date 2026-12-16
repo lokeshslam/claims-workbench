@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { formatDateTime } from '../../shared/format'
 import { Panel } from '../../shared/Panel'
 import { useMessages, useRetryMessage, useSendMessage, type ClaimDetail, type Message } from './api'
+import { ReplyDialog } from './ReplyDialog'
 
 const statusBadge: Record<Message['status'], { label: string; color: string }> = {
   SENDING: { label: 'Sending', color: 'blue' },
@@ -22,6 +23,7 @@ export function MessagesPanel({ claim }: { claim: ClaimDetail }) {
   const [draft, setDraft] = useState('')
   // One key per draft: sending the same text again reuses it, so a lost response can't create a duplicate.
   const [draftKey, setDraftKey] = useState(() => crypto.randomUUID())
+  const [replying, setReplying] = useState(false)
   // A local constant, so the null check below also holds inside callbacks.
   const repairer = claim.repairer
 
@@ -105,7 +107,10 @@ export function MessagesPanel({ claim }: { claim: ClaimDetail }) {
             {send.error.message}. Your message is kept: send it again.
           </Alert>
         )}
-        <Group justify="flex-end">
+        <Group justify="space-between">
+          <Button size="xs" variant="subtle" onClick={() => setReplying(true)}>
+            Simulate repairer reply
+          </Button>
           <Button
             size="xs"
             disabled={draft.trim() === ''}
@@ -120,6 +125,7 @@ export function MessagesPanel({ claim }: { claim: ClaimDetail }) {
             Send
           </Button>
         </Group>
+        {replying && <ReplyDialog claim={claim} repairer={repairer} onClose={() => setReplying(false)} />}
       </Stack>
     </Panel>
   )

@@ -112,3 +112,22 @@ export function useRetryMessage(claimId: number) {
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['claim', claimId, 'messages'] }),
   })
 }
+
+export type InboundMessageRequest = components['schemas']['InboundMessageRequest']
+
+/**
+ * For the demo: plays the repairer's own system by calling the integration endpoint it would call (ADR 0007).
+ * Afterwards the whole claim reloads, because a revised estimate changes the estimates and the warnings.
+ */
+export function useSimulateReply(claimId: number, repairerId: number) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (request: InboundMessageRequest) =>
+      sendJson<Message>('POST', `/api/v1/integrations/repairers/${repairerId}/messages`, request),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['claim', claimId] })
+      void queryClient.invalidateQueries({ queryKey: ['caseload'] })
+      void queryClient.invalidateQueries({ queryKey: ['workload'] })
+    },
+  })
+}

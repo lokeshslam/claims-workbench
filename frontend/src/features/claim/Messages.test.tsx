@@ -1,13 +1,15 @@
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
+import { Route, Routes } from 'react-router'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { setStoredAdjusterId } from '../../shared/adjuster'
 import { renderWithProviders } from '../../test/render'
 import { server } from '../../test/server'
 import { messagePollInterval, type Message } from './api'
+import { ClaimPage } from './ClaimPage'
 import { MessagesPanel } from './MessagesPanel'
-import { demoClaim, demoMessages } from './testFixtures'
+import { demoClaim, demoEstimates, demoMessages } from './testFixtures'
 
 const sharma = { id: 1, name: 'Sharma Auto Works', city: 'New Delhi' }
 
@@ -114,5 +116,74 @@ describe('MessagesPanel', () => {
     expect(messagePollInterval([...demoMessages, sendingMessage])).toBe(3000)
     expect(messagePollInterval(demoMessages)).toBe(false)
     expect(messagePollInterval(undefined)).toBe(false)
+  })
+})
+
+const replyMessage: Message = {
+  ...sendingMessage,
+  id: 5,
+  direction: 'INBOUND',
+  body: 'Rear panel also needs replacing.',
+  status: 'RECEIVED',
+  sentBy: null,
+}
+
+describe('Simulate repairer reply', () => {
+  beforeEach(() => setStoredAdjusterId(1))
+
+  it('sends a reply with a revised estimate, and the new estimate appears', async () => {
+    const user = userEvent.setup()
+    let estimates = demoEstimates
+    let reply: unknown
+    server.use(
+      http.get('/api/v1/claims/12', () => HttpResponse.json(demoClaim)),
+      http.get('/api/v1/claims/12/estimates', () => HttpResponse.json(estimates)),
+      http.get('/api/v1/claims/12/history', () => HttpResponse.json([])),
+      http.get('/api/v1/claims/12/assessments', () => HttpResponse.json([])),
+      http.get('/api/v1/claims/12/messages', () => HttpResponse.json([])),
+      http.post('/api/v1/integrations/repairers/1/messages', async ({ request }) => {
+        reply = await request.json()
+        estimates = [{ ...demoEstimates[0], id: 99, amount: { amount: '95000.00', currency: 'INR' } }, ...demoEstimates]
+        return HttpResponse.json(replyMessage, { status: 201 })
+      }),
+    )
+    renderWithProviders(
+      <Routes>
+        <Route path="/claims/:claimId" element={<ClaimPage />} />
+      </Routes>,
+      { route: '/claims/12' },
+    )
+
+    await user.click(await screen.findByRole('button', { name: 'Simulate repairer reply' }))
+    await user.type(screen.getByRole('textbox', { name: 'Reply' }), 'Rear panel also needs replacing.')
+    await user.type(screen.getByRole('textbox', { name: 'Revised estimate in INR (optional)' }), '95000')
+    await user.click(screen.getByRole('button', { name: 'Send reply' }))
+
+    expect(await screen.findByText('₹95,000')).toBeInTheDocument()
+    expect(reply).toEqual({
+      claimNumber: 'MC-2026-0012',
+      body: 'Rear panel also needs replacing.',
+      revisedEstimate: { amount: '95000', currency: 'INR' },
+    })
+  })
+
+  it('sends a reply without an estimate and closes', async () => {
+    const user = userEvent.setup()
+    let reply: unknown
+    server.use(
+      http.get('/api/v1/claims/12/messages', () => HttpResponse.json([])),
+      http.post('/api/v1/integrations/repairers/1/messages', async ({ request }) => {
+        reply = await request.json()
+        return HttpResponse.json(replyMessage, { status: 201 })
+      }),
+    )
+    renderWithProviders(<MessagesPanel claim={demoClaim} />)
+
+    await user.click(await screen.findByRole('button', { name: 'Simulate repairer reply' }))
+    await user.type(screen.getByRole('textbox', { name: 'Reply' }), 'Car is ready for collection.')
+    await user.click(screen.getByRole('button', { name: 'Send reply' }))
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(reply).toEqual({ claimNumber: 'MC-2026-0012', body: 'Car is ready for collection.', revisedEstimate: null })
   })
 })

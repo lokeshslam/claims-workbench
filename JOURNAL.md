@@ -787,6 +787,29 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 - **My look at the panel in the browser** (optional now; the full demo check is in Task 5): _…_
 - **Why (my reasoning):** _…_
 
+### 58. Simulated repairer reply, completing the demo flow
+- **Asked:** commit Task 4 and start Task 5.
+- **AI did:**
+  - Wrote 2 tests first; both failed because there was no "Simulate repairer reply" button yet. The first renders the whole claim page and checks that a ₹95,000 revised estimate appears in the estimates once the reply is sent. The second checks that a reply with no estimate sends `revisedEstimate: null`.
+  - **The dialog:** "Simulate repairer reply" opens it, with a reply box and an optional revised estimate in the claim's currency. A note says it calls the same integration endpoint the repairer's own system would.
+  - **After a reply:** the whole claim reloads (estimates, warnings, messages), and so do the caseload and workload.
+- **Result:** both passed on the first run. Frontend 53 tests, as the plan predicted; build clean, lint with 0 warnings. Backend 138.
+- **Checked against the real app,** on MC-2026-0009 through the frontend's proxy, as the dialog sends it:
+  - **Before:** reserve ₹30,000, latest estimate ₹28,500, one warning (incident outside the policy period).
+  - **The reply:** from Western Express Garage, with a revised estimate of ₹60,000.
+  - **After:**
+    - ₹60,000 is the latest estimate, with the reply text as its description.
+    - A new warning says the estimate exceeds the reserve by ₹30,000.
+    - The caseload's warning count for the claim went from 1 to 2.
+  - Delivery, failure, Retry, repeated sends and the reply refusals were already checked against the real app in entries 55 and 56.
+- **Effect on my local data:** MC-2026-0009 now has a message, two replies and a ₹60,000 estimate. MC-2026-0012 is untouched. `docker compose down -v` followed by `docker compose up -d` restores fresh sample data.
+- **Deviations from the plan:** none in this task. Across the slice:
+  - The write-before-lookup moved into the queue (entry 55).
+  - Most of the real-app check was done in Tasks 2 and 3, not here.
+- **My browser check (the full demo flow on MC-2026-0012, plan Task 5 Step 4):** _…_
+- **Time spent on slice 7:** _…_
+- **Why (my reasoning):** _…_
+
 ---
 
 ## Reflection: AI's effect on pace and quality (to write at the end)
