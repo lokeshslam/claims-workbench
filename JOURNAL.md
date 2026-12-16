@@ -582,6 +582,24 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 - **I decided:** started Task 1 without changing any of the 7 decisions.
 - **Why (my reasoning):** _…_
 
+### 48. Caseload list endpoint
+- **Asked:** commit the plan and start Task 1.
+- **AI did:**
+  - Let tests set a claim's type, claimant name, reported time, incident date and currency. The reported time now defaults to a fixed moment instead of `now()`; no existing test read it.
+  - Wrote 13 API tests first. All 13 failed with 404, as the plan predicted.
+  - Then `GET /api/v1/claims`:
+    - **The SQL (`CaseloadQuery`):** one read-only query joining claim, policy, adjuster and the latest estimate.
+      - Only the filters present become conditions.
+      - The sort column comes from a fixed list, so request text never reaches the SQL.
+      - `%` and `_` in a search are matched literally.
+    - **`CaseloadService`:**
+      - validates `page`, `size`, `sort` and `assignedTo` (400 `VALIDATION_FAILED` on the field)
+      - works out each row's age in days with the shared clock
+      - counts Warnings with the existing `CoverageChecker`
+- **Result:** all 13 passed on the first run. Backend 110 tests (97 + 13), frontend 36, build clean.
+- **Deviation from the plan:** the plan regenerated the API contract only in Task 2. But the new endpoint made the contract check fail (109 of 110), so this commit would have broken the build. The AI regenerated the contract and the frontend types in this task; both changes are additions only. The lesson: a task that changes the API regenerates the contract in the same task.
+- **Why (my reasoning):** _…_
+
 ---
 
 ## Reflection: AI's effect on pace and quality (to write at the end)

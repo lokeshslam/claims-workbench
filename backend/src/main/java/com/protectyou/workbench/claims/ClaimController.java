@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -24,10 +25,25 @@ class ClaimController {
 
 	private final ClaimQueryService queries;
 	private final ClaimCommandService commands;
+	private final CaseloadService caseload;
 
-	ClaimController(ClaimQueryService queries, ClaimCommandService commands) {
+	ClaimController(ClaimQueryService queries, ClaimCommandService commands, CaseloadService caseload) {
 		this.queries = queries;
 		this.commands = commands;
+		this.caseload = caseload;
+	}
+
+	/** The caseload (design.md section 5). Defaults: my claims, every stage, longest-waiting first, 20 per page. */
+	@GetMapping
+	CaseloadPageResponse listClaims(CurrentAdjuster adjuster,
+			@RequestParam(defaultValue = "me") String assignedTo,
+			@RequestParam(required = false) List<ClaimStatus> status,
+			@RequestParam(required = false) ClaimType type,
+			@RequestParam(required = false) String q,
+			@RequestParam(defaultValue = "age,desc") String sort,
+			@RequestParam(defaultValue = "0") int page,
+			@RequestParam(defaultValue = "20") int size) {
+		return caseload.list(adjuster, assignedTo, status, type, q, sort, page, size);
 	}
 
 	/** Method names become the contract's operationIds, so each one is unique across the API. */

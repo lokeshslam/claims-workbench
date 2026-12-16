@@ -43,11 +43,11 @@ public class TestData {
 				insert into claim (number, type, status, market, currency, policy_id, assigned_adjuster_id, repairer_id,
 				                   claimant_name, incident_date, incident_location, loss_type, incident_description,
 				                   reported_at, reserve_amount, paid_amount, updated_by)
-				values (?, 'MOTOR', ?, 'IN_NORTH', ?, ?, ?, ?, 'Test Claimant', ?::date, 'Test Road', ?, 'Test incident',
-				        now(), ?::numeric, ?::numeric, ?)
+				values (?, ?, ?, 'IN_NORTH', ?, ?, ?, ?, ?, ?::date, 'Test Road', ?, 'Test incident',
+				        ?::timestamptz, ?::numeric, ?::numeric, ?)
 				returning id""", Long.class,
-				"MC-TEST-" + n, spec.status, spec.currency, policyId, spec.adjusterId, spec.repairerId,
-				spec.incidentDate, spec.lossType, spec.reserve, spec.paid, spec.updatedBy);
+				"MC-TEST-" + n, spec.type, spec.status, spec.currency, policyId, spec.adjusterId, spec.repairerId,
+				spec.claimant, spec.incidentDate, spec.lossType, spec.reportedAt, spec.reserve, spec.paid, spec.updatedBy);
 	}
 
 	public void estimate(long claimId, long repairerId, String amount, String receivedAt) {
@@ -73,6 +73,9 @@ public class TestData {
 
 		private final long adjusterId;
 		private Long repairerId;
+		private String type = "MOTOR";
+		private String claimant = "Test Claimant";
+		private String reportedAt = "2026-12-02T14:00:00Z";
 		private String status = "UNDER_REVIEW";
 		private String currency = "INR";
 		private String lossType = "OWN_DAMAGE";
@@ -118,6 +121,32 @@ public class TestData {
 
 		public ClaimSpec paid(String value) {
 			paid = value;
+			return this;
+		}
+
+		public ClaimSpec type(String value) {
+			type = value;
+			return this;
+		}
+
+		public ClaimSpec claimant(String value) {
+			claimant = value;
+			return this;
+		}
+
+		public ClaimSpec reportedAt(String isoInstant) {
+			reportedAt = isoInstant;
+			return this;
+		}
+
+		public ClaimSpec incidentDate(String isoDate) {
+			incidentDate = isoDate;
+			return this;
+		}
+
+		/** The claim's and its policy's currency. */
+		public ClaimSpec currency(String value) {
+			currency = value;
 			return this;
 		}
 	}

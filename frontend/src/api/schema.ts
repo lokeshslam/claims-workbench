@@ -20,6 +20,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/claims": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listClaims"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/claims/{claimId}": {
         parameters: {
             query?: never;
@@ -138,6 +154,17 @@ export interface components {
             reserveAmount: components["schemas"]["MoneyResponse"];
             reserveReason: string | null;
         };
+        CaseloadPageResponse: {
+            items: components["schemas"]["ClaimSummaryResponse"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            totalItems: number;
+            /** Format: int32 */
+            totalPages: number;
+        };
         ClaimDetailResponse: {
             assignedAdjuster: components["schemas"]["AdjusterResponse"];
             claimant: components["schemas"]["ClaimantResponse"];
@@ -161,6 +188,25 @@ export interface components {
             /** Format: int64 */
             version: number;
             warnings: components["schemas"]["WarningResponse"][];
+        };
+        ClaimSummaryResponse: {
+            /** Format: int64 */
+            ageDays: number;
+            assignedAdjuster: components["schemas"]["AdjusterResponse"];
+            claimantName: string;
+            /** Format: int64 */
+            id: number;
+            /** Format: date */
+            incidentDate: string;
+            number: string;
+            outstanding: components["schemas"]["MoneyResponse"];
+            potential: components["schemas"]["MoneyResponse"];
+            /** @enum {string} */
+            status: "OPEN" | "UNDER_REVIEW" | "AWAITING_INFO" | "APPROVED" | "DECLINED" | "SETTLED" | "CLOSED";
+            /** @enum {string} */
+            type: "MOTOR" | "PROPERTY";
+            /** Format: int32 */
+            warningCount: number;
         };
         ClaimantResponse: {
             email: string | null;
@@ -281,6 +327,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdjusterResponse"][];
+                };
+            };
+        };
+    };
+    listClaims: {
+        parameters: {
+            query?: {
+                assignedTo?: string;
+                status?: ("OPEN" | "UNDER_REVIEW" | "AWAITING_INFO" | "APPROVED" | "DECLINED" | "SETTLED" | "CLOSED")[];
+                type?: "MOTOR" | "PROPERTY";
+                q?: string;
+                sort?: string;
+                page?: number;
+                size?: number;
+            };
+            header: {
+                /** @description The adjuster making the request (ADR 0008) */
+                "X-Adjuster-Id": number;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseloadPageResponse"];
                 };
             };
         };

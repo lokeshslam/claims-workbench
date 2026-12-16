@@ -31,6 +31,94 @@
         "tags" : [ "adjuster-controller" ]
       }
     },
+    "/api/v1/claims" : {
+      "get" : {
+        "operationId" : "listClaims",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "assignedTo",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "me"
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "OPEN", "UNDER_REVIEW", "AWAITING_INFO", "APPROVED", "DECLINED", "SETTLED", "CLOSED" ]
+            }
+          }
+        }, {
+          "in" : "query",
+          "name" : "type",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "MOTOR", "PROPERTY" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "age,desc"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        }, {
+          "description" : "The adjuster making the request (ADR 0008)",
+          "in" : "header",
+          "name" : "X-Adjuster-Id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CaseloadPageResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "claim-controller" ]
+      }
+    },
     "/api/v1/claims/{claimId}" : {
       "get" : {
         "operationId" : "getClaim",
@@ -378,6 +466,34 @@
         },
         "required" : [ "acknowledgedWarnings", "approvedAmount", "createdAt", "createdBy", "id", "liability", "liabilityPercent", "notes", "reserveAmount", "reserveReason" ]
       },
+      "CaseloadPageResponse" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ClaimSummaryResponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalItems" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "items", "page", "size", "totalItems", "totalPages" ]
+      },
       "ClaimDetailResponse" : {
         "type" : "object",
         "properties" : {
@@ -447,6 +563,51 @@
           }
         },
         "required" : [ "assignedAdjuster", "claimant", "currency", "id", "incident", "market", "money", "nextStages", "number", "policy", "repairer", "reportedAt", "status", "type", "version", "warnings" ]
+      },
+      "ClaimSummaryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "ageDays" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "assignedAdjuster" : {
+            "$ref" : "#/components/schemas/AdjusterResponse"
+          },
+          "claimantName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "incidentDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "number" : {
+            "type" : "string"
+          },
+          "outstanding" : {
+            "$ref" : "#/components/schemas/MoneyResponse"
+          },
+          "potential" : {
+            "$ref" : "#/components/schemas/MoneyResponse"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "OPEN", "UNDER_REVIEW", "AWAITING_INFO", "APPROVED", "DECLINED", "SETTLED", "CLOSED" ]
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "MOTOR", "PROPERTY" ]
+          },
+          "warningCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "ageDays", "assignedAdjuster", "claimantName", "id", "incidentDate", "number", "outstanding", "potential", "status", "type", "warningCount" ]
       },
       "ClaimantResponse" : {
         "type" : "object",
