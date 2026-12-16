@@ -39,6 +39,11 @@ class ClaimController {
 		return queries.estimates(claimId);
 	}
 
+	@GetMapping("/{claimId}/history")
+	List<StatusChangeResponse> listHistory(@PathVariable long claimId, CurrentAdjuster adjuster) {
+		return queries.history(claimId);
+	}
+
 	/** CurrentAdjuster comes before the body, so a missing header is 401 even when the body is also invalid. */
 	@PostMapping("/{claimId}/transitions")
 	ClaimDetailResponse moveClaim(@PathVariable long claimId, CurrentAdjuster adjuster,

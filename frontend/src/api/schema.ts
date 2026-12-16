@@ -52,6 +52,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/claims/{claimId}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/claims/{claimId}/transitions": {
         parameters: {
             query?: never;
@@ -168,6 +184,18 @@ export interface components {
             /** @enum {string} */
             to: "OPEN" | "UNDER_REVIEW" | "AWAITING_INFO" | "APPROVED" | "DECLINED" | "SETTLED" | "CLOSED";
         };
+        StatusChangeResponse: {
+            /** Format: date-time */
+            changedAt: string;
+            changedBy: components["schemas"]["AdjusterResponse"] | null;
+            /** @enum {string|null} */
+            from: "OPEN" | "UNDER_REVIEW" | "AWAITING_INFO" | "APPROVED" | "DECLINED" | "SETTLED" | "CLOSED" | null;
+            /** Format: int64 */
+            id: number;
+            reason: string | null;
+            /** @enum {string} */
+            to: "OPEN" | "UNDER_REVIEW" | "AWAITING_INFO" | "APPROVED" | "DECLINED" | "SETTLED" | "CLOSED";
+        };
         TransitionRequest: {
             payment: components["schemas"]["PaymentRequest"] | null;
             reason: string | null;
@@ -258,6 +286,31 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EstimateResponse"][];
+                };
+            };
+        };
+    };
+    listHistory: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description The adjuster making the request (ADR 0008) */
+                "X-Adjuster-Id": number;
+            };
+            path: {
+                claimId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatusChangeResponse"][];
                 };
             };
         };

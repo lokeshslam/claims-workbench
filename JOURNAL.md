@@ -429,6 +429,20 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 - **Not tested, as the plan stated:** the split-second race between the version check and the database write. It's handled (JPA's version check maps to the same 409), but the timing can't be reproduced reliably in a test.
 - **Deviations from the plan:** none apart from the mis-prediction above.
 
+### 39. History endpoint and panel
+- **Asked:** commit Task 2 and start Task 3.
+- **AI mistake in its own plan, caught by running the tests before writing code:**
+  - Of the two planned history tests, the "unknown claim → 404" test **already passed** before the endpoint existed. Spring returns its own 404, with the same `NOT_FOUND` code, for a missing endpoint, so the test couldn't tell "no such claim" from "no such endpoint".
+  - The AI strengthened it to also check our own message ("No claim with id 999999"). It then failed for the right reason: Spring's message was "No static resource …".
+  - The AI also checked the earlier claim-detail 404 test, which already checks the message, so it was fine.
+- **AI did:**
+  - `GET /api/v1/claims/{id}/history`: stage changes newest first, with who made each one.
+  - Frontend history panel as a timeline. It loads separately with its own error state, like estimates.
+  - Existing page tests now also serve history data. Without that, MSW's "unexpected request fails the test" rule would have broken them.
+  - design.md updated for plan decisions 1 and 2: history is stage changes only, and the claim includes a payable amount.
+- **Result:** backend 78 tests, frontend 26 tests, build and lint clean.
+- **Deviations from the plan:** the strengthened not-found test.
+
 ---
 
 ## Reflection: AI's effect on pace and quality (to write at the end)

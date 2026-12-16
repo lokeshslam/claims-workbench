@@ -5,6 +5,7 @@ import type { components } from '../../api/schema'
 export type ClaimDetail = components['schemas']['ClaimDetailResponse']
 export type Estimate = components['schemas']['EstimateResponse']
 export type Warning = components['schemas']['WarningResponse']
+export type StatusChange = components['schemas']['StatusChangeResponse']
 
 /** The claim page's main data. Refetched when the tab regains focus (TanStack Query default, design.md section 3). */
 export function useClaim(claimId: number, enabled: boolean) {
@@ -20,5 +21,12 @@ export function useEstimates(claimId: number) {
   return useQuery({
     queryKey: ['claim', claimId, 'estimates'],
     queryFn: ({ signal }) => getJson<Estimate[]>(`/api/v1/claims/${claimId}/estimates`, signal),
+  })
+}
+
+export function useHistory(claimId: number) {
+  return useQuery({
+    queryKey: ['claim', claimId, 'history'],
+    queryFn: ({ signal }) => getJson<StatusChange[]>(`/api/v1/claims/${claimId}/history`, signal),
   })
 }

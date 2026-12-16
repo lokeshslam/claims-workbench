@@ -1,4 +1,4 @@
-import type { ClaimDetail, Estimate } from './api'
+import type { ClaimDetail, Estimate, StatusChange } from './api'
 
 const inr = (amount: string) => ({ amount, currency: 'INR' })
 
@@ -67,4 +67,16 @@ export const demoEstimates: Estimate[] = [
     receivedAt: '2026-12-04T05:30:00Z',
     repairer: { id: 1, name: 'Sharma Auto Works', city: 'New Delhi' },
   },
+]
+
+export const demoHistory: StatusChange[] = [
+  {
+    id: 2,
+    from: 'OPEN',
+    to: 'UNDER_REVIEW',
+    reason: null,
+    changedBy: { id: 1, name: 'Ananya Rao' },
+    changedAt: '2026-12-03T14:00:00Z',
+  },
+  { id: 1, from: null, to: 'OPEN', reason: 'Claim registered', changedBy: null, changedAt: '2026-12-02T14:00:00Z' },
 ]

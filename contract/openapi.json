@@ -106,6 +106,45 @@
         "tags" : [ "claim-controller" ]
       }
     },
+    "/api/v1/claims/{claimId}/history" : {
+      "get" : {
+        "operationId" : "listHistory",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "claimId",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "description" : "The adjuster making the request (ADR 0008)",
+          "in" : "header",
+          "name" : "X-Adjuster-Id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/StatusChangeResponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "claim-controller" ]
+      }
+    },
     "/api/v1/claims/{claimId}/transitions" : {
       "post" : {
         "operationId" : "moveClaim",
@@ -428,6 +467,38 @@
           }
         },
         "required" : [ "allowed", "blockedReason", "to" ]
+      },
+      "StatusChangeResponse" : {
+        "type" : "object",
+        "properties" : {
+          "changedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "changedBy" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/AdjusterResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "from" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "OPEN", "UNDER_REVIEW", "AWAITING_INFO", "APPROVED", "DECLINED", "SETTLED", "CLOSED" ]
+          },
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "reason" : {
+            "type" : [ "string", "null" ]
+          },
+          "to" : {
+            "type" : "string",
+            "enum" : [ "OPEN", "UNDER_REVIEW", "AWAITING_INFO", "APPROVED", "DECLINED", "SETTLED", "CLOSED" ]
+          }
+        },
+        "required" : [ "changedAt", "changedBy", "from", "id", "reason", "to" ]
       },
       "TransitionRequest" : {
         "type" : "object",

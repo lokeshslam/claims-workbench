@@ -4,6 +4,7 @@ import { ApiError } from '../../api/client'
 import { ClaimHeader } from './ClaimHeader'
 import { IncidentPanel, MoneyPanel, PolicyPanel } from './DetailPanels'
 import { EstimatesPanel } from './EstimatesPanel'
+import { HistoryPanel } from './HistoryPanel'
 import { WarningsBanner } from './WarningsBanner'
 import { useClaim } from './api'
 
@@ -47,6 +48,7 @@ export function ClaimPage() {
             <IncidentPanel claim={data} />
             <PolicyPanel claim={data} />
             <EstimatesPanel claimId={data.id} />
+            <HistoryPanel claimId={data.id} />
           </Stack>
         </Grid.Col>
         <Grid.Col span={{ base: 12, md: 4 }}>
