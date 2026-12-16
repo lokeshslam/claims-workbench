@@ -768,6 +768,25 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 - **Deviations from the plan:** none.
 - **Why (my reasoning):** _…_
 
+### 57. Messages panel
+- **Asked:** commit Task 3 and start Task 4.
+- **AI did:**
+  - Wrote 6 tests first; they failed because the panel didn't exist yet.
+  - Then the "Repairer messages" panel on the claim page, between Assessment and History:
+    - **Each message** shows who sent it ("Ananya Rao to Sharma Auto Works" or "From Sharma Auto Works"), when, and a delivery badge (Sending, Delivered, Failed, Received).
+    - **A failing message** says "Trying again" with the last error. A Failed one says how many attempts were made and why, with a Retry button.
+    - **The message box:**
+      - Sending clears it.
+      - Every draft gets its own idempotency key, made fresh whenever the text changes. If a send fails, sending the same text again reuses the key; a test checks this.
+    - **A claim with no repairer** says so, with no message box, and doesn't even fetch a thread.
+    - **Polling:** the thread re-checks every 3 s while anything is Sending, and stops when nothing is. This is a small function with its own test.
+  - `sendJson` can now send extra headers (needed for `Idempotency-Key`); the roadmap's shared names are updated.
+  - The four tests that render the whole claim page now each answer the new messages request with an empty thread.
+- **Result:** all 6 passed on the first run. Frontend 51 tests, as the plan predicted; build clean, lint with 0 warnings. Backend unchanged at 138.
+- **Deviations from the plan:** none.
+- **My look at the panel in the browser** (optional now; the full demo check is in Task 5): _…_
+- **Why (my reasoning):** _…_
+
 ---
 
 ## Reflection: AI's effect on pace and quality (to write at the end)

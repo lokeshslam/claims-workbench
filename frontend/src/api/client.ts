@@ -33,10 +33,15 @@ export async function getJson<T>(path: string, signal?: AbortSignal): Promise<T>
 }
 
 /** Send a JSON body and read the JSON response. Throws ApiError for any non-2xx response. */
-export async function sendJson<T>(method: 'POST' | 'PUT', path: string, body: unknown): Promise<T> {
+export async function sendJson<T>(
+  method: 'POST' | 'PUT',
+  path: string,
+  body: unknown,
+  headers: Record<string, string> = {},
+): Promise<T> {
   const response = await fetch(new URL(path, window.location.origin), {
     method,
-    headers: { ...requestHeaders(), 'Content-Type': 'application/json' },
+    headers: { ...requestHeaders(), 'Content-Type': 'application/json', ...headers },
     body: JSON.stringify(body),
   })
   if (!response.ok) throw new ApiError(response.status, await readProblem(response))

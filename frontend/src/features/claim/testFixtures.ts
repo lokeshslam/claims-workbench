@@ -1,4 +1,4 @@
-import type { Assessment, ClaimDetail, Estimate, StatusChange } from './api'
+import type { Assessment, ClaimDetail, Estimate, Message, StatusChange } from './api'
 
 const inr = (amount: string) => ({ amount, currency: 'INR' })
 
@@ -93,5 +93,32 @@ export const demoAssessments: Assessment[] = [
     notes: 'Police report records both drivers as partly at fault.',
     createdBy: { id: 2, name: 'Vikram Mehta' },
     createdAt: '2026-11-12T09:30:00Z',
+  },
+]
+
+export const demoMessages: Message[] = [
+  {
+    id: 1,
+    direction: 'OUTBOUND',
+    body: 'Please share photos of the rear panel before starting any repairs.',
+    status: 'DELIVERED',
+    attempts: 1,
+    lastError: null,
+    sentBy: { id: 1, name: 'Ananya Rao' },
+    repairer: { id: 1, name: 'Sharma Auto Works', city: 'New Delhi' },
+    createdAt: '2026-12-05T04:30:00Z',
+    deliveredAt: '2026-12-05T04:30:02Z',
+  },
+  {
+    id: 2,
+    direction: 'INBOUND',
+    body: 'Photos uploaded. The strip-down shows the rear panel also needs replacing; revised estimate sent.',
+    status: 'RECEIVED',
+    attempts: 0,
+    lastError: null,
+    sentBy: null,
+    repairer: { id: 1, name: 'Sharma Auto Works', city: 'New Delhi' },
+    createdAt: '2026-12-09T08:55:00Z',
+    deliveredAt: null,
   },
 ]

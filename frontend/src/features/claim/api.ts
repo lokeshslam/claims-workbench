@@ -76,3 +76,39 @@ export function useRecordAssessment(claimId: number) {
     },
   })
 }
+
+export type Message = components['schemas']['MessageResponse']
+export type Repairer = components['schemas']['RepairerResponse']
+
+/** Re-check every 3 s while any message is still being sent, and stop once none are (design.md section 3). */
+export function messagePollInterval(messages: Message[] | undefined): number | false {
+  return messages?.some((message) => message.status === 'SENDING') ? 3000 : false
+}
+
+/** The thread with the claim's repairer, oldest first. Not fetched for a claim with no repairer. */
+export function useMessages(claimId: number, enabled: boolean) {
+  return useQuery({
+    queryKey: ['claim', claimId, 'messages'],
+    queryFn: ({ signal }) => getJson<Message[]>(`/api/v1/claims/${claimId}/messages`, signal),
+    refetchInterval: (query) => messagePollInterval(query.state.data),
+    enabled,
+  })
+}
+
+/** The key identifies the draft, so sending the same draft twice can't create two messages (design.md section 6). */
+export function useSendMessage(claimId: number) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ body, idempotencyKey }: { body: string; idempotencyKey: string }) =>
+      sendJson<Message>('POST', `/api/v1/claims/${claimId}/messages`, { body }, { 'Idempotency-Key': idempotencyKey }),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['claim', claimId, 'messages'] }),
+  })
+}
+
+export function useRetryMessage(claimId: number) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (messageId: number) => sendJson<Message>('POST', `/api/v1/messages/${messageId}/retry`, {}),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['claim', claimId, 'messages'] }),
+  })
+}
