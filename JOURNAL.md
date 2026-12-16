@@ -341,6 +341,26 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 
   Checking engine and peer requirements when planning would have caught the openapi-typescript clash before building.
 
+### 35. Claim page
+- **Asked:** commit Task 6 and start Task 7.
+- **AI did:**
+  - Wrote 6 page tests first, using a demo-claim fixture typed from the generated contract, so the fixture can't drift from the API without a type error. They failed because the page didn't exist.
+  - Then built the page, and all 25 frontend tests passed on the first run:
+    - **Header:** stage buttons, with blocked moves disabled and their reason shown as text (plan decision 3).
+    - **Warnings:** each with its amount in Indian format.
+    - **Panels:** incident, policy and coverage, money.
+    - **Repair estimates:** loaded separately. If they fail, that panel shows Retry and the rest of the page still works.
+    - **Unknown claim:** "Claim not found".
+  - Build and lint clean.
+- **Checked against the real app with the sample data,** through the frontend's proxy:
+  - MC-2026-0012 matches the plan exactly (warnings ₹15,000 and ₹5,000, potential ₹4,95,000, Approve blocked).
+  - Claim 8 shows "Policy was cancelled".
+  - Claim 22 is in AED.
+  - Claim 999 gives 404.
+- **Browser check (mine):** _…_
+- **Deviations from the plan:** none.
+- **Time spent on slice 3:** _…_
+
 ---
 
 ## Reflection: AI's effect on pace and quality (to write at the end)

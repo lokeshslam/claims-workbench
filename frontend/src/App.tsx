@@ -1,6 +1,7 @@
 import { Anchor, AppShell, Group, Title } from '@mantine/core'
 import { Link, Route, Routes } from 'react-router'
 import { CaseloadPlaceholder } from './features/caseload/CaseloadPlaceholder'
+import { ClaimPage } from './features/claim/ClaimPage'
 import { AdjusterPicker } from './shared/AdjusterPicker'
 import { BackendStatus } from './shared/BackendStatus'
 
@@ -21,6 +22,7 @@ export default function App() {
       <AppShell.Main>
         <Routes>
           <Route path="/" element={<CaseloadPlaceholder />} />
+          <Route path="/claims/:claimId" element={<ClaimPage />} />
         </Routes>
       </AppShell.Main>
     </AppShell>

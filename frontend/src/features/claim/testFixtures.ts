@@ -1,0 +1,69 @@
+import type { ClaimDetail, Estimate } from './api'
+
+const inr = (amount: string) => ({ amount, currency: 'INR' })
+
+/** The demo claim MC-2026-0012 as the API returns it. */
+export const demoClaim: ClaimDetail = {
+  id: 12,
+  number: 'MC-2026-0012',
+  type: 'MOTOR',
+  status: 'UNDER_REVIEW',
+  market: 'IN_NORTH',
+  currency: 'INR',
+  version: 0,
+  reportedAt: '2026-12-02T14:00:00Z',
+  assignedAdjuster: { id: 1, name: 'Ananya Rao' },
+  repairer: { id: 1, name: 'Sharma Auto Works', city: 'New Delhi' },
+  claimant: { name: 'Rohan Iyer', phone: '+91 98100 45678', email: 'rohan.iyer@example.com' },
+  incident: {
+    date: '2026-12-02',
+    location: 'Outer Ring Road, Munirka, New Delhi',
+    lossType: 'OWN_DAMAGE',
+    description: 'Rear-ended by a bus at a red light.',
+  },
+  policy: {
+    id: 12,
+    number: 'POL-MTR-10012',
+    holderName: 'Rohan Iyer',
+    vehicleRegistration: 'DL 3C AB 1234',
+    coverType: 'COMPREHENSIVE',
+    startDate: '2026-04-01',
+    endDate: '2027-03-31',
+    status: 'ACTIVE',
+    limit: inr('500000.00'),
+    excess: inr('5000.00'),
+  },
+  money: {
+    reserve: inr('70000.00'),
+    paid: inr('0.00'),
+    outstanding: inr('70000.00'),
+    potential: inr('495000.00'),
+    latestEstimate: inr('85000.00'),
+  },
+  warnings: [
+    { code: 'ESTIMATE_EXCEEDS_RESERVE', severity: 'WARNING', message: 'Latest estimate exceeds the reserve by', amount: inr('15000.00') },
+    { code: 'EXCESS_APPLIES', severity: 'INFO', message: 'Excess applies:', amount: inr('5000.00') },
+  ],
+  nextStages: [
+    { to: 'AWAITING_INFO', allowed: true, blockedReason: null },
+    { to: 'APPROVED', allowed: false, blockedReason: 'Record an assessment that accepts liability first' },
+    { to: 'DECLINED', allowed: true, blockedReason: null },
+  ],
+}
+
+export const demoEstimates: Estimate[] = [
+  {
+    id: 9,
+    amount: inr('85000.00'),
+    description: 'Revised after strip-down',
+    receivedAt: '2026-12-09T09:00:00Z',
+    repairer: { id: 1, name: 'Sharma Auto Works', city: 'New Delhi' },
+  },
+  {
+    id: 8,
+    amount: inr('62000.00'),
+    description: 'Initial estimate',
+    receivedAt: '2026-12-04T05:30:00Z',
+    repairer: { id: 1, name: 'Sharma Auto Works', city: 'New Delhi' },
+  },
+]
