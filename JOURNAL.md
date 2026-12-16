@@ -363,6 +363,31 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 
 ---
 
+## 2026-12-16: slice 4, stage changes and edit conflicts
+
+### 36. Slice 4 plan
+- **Asked:** commit Task 7 and write the slice 4 plan.
+- **AI applied the lesson from entry 34:** before writing any code into the plan, it checked against the installed versions that every library feature the plan uses exists:
+  - Mantine `Modal`, `Textarea`, `TextInput`, `Timeline`
+  - TanStack `queryOptions`
+  - Spring's `handleMethodArgumentNotValid`, `ObjectOptimisticLockingFailureException` and MockMvc's `isUnprocessableContent()`
+
+  Slice 4 needs no new packages, so there are no version clashes this time.
+- **AI caught in its own plan before handing it over:**
+  - journal entry numbers hard-coded into the task steps (they'd be wrong as soon as anything else was logged)
+  - an unrealistic error message in a test
+- **AI proposed:** 4 tasks and 7 decisions, including:
+  - History shows status changes only; assessments get their own panel in slice 5.
+  - The claim response gains a suggested payment amount, `money.payable`.
+  - No new error codes beyond the design.
+  - The dialog captures the claim version when it opens.
+  - The conflict message appears inside the dialog, keeping the typed input.
+  - The two-adjuster demo needs a private window, because the chosen adjuster is shared across normal tabs through `localStorage`.
+- **I decided:** started Task 1 without changing any of the 7 decisions. That keeps `localStorage` and the private-window demo, rather than switching to per-tab storage.
+- **Why (my reasoning):** _…_
+
+---
+
 ## Reflection: AI's effect on pace and quality (to write at the end)
 
 - Where AI saved the most time: _…_
