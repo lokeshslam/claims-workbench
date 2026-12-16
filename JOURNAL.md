@@ -222,13 +222,31 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
   - The estimate-gap warning shows only before a decision.
   - Amounts travel as strings in JSON.
   - Blocked reasons appear as visible text, not hover tooltips.
-- **I decided:** _… (pending review)_
+- **I decided:** started Task 1 without changing any of the 8 decisions.
 - **Why (my reasoning):** _…_
 
 ### 28. The journal fell behind
 - **What happened:** I noticed the journal hadn't changed during slices 1 and 2 and asked about it. Only the design-session entries existed. The AI had ended every task with "review, journal, commit", but only the commits happened, and it never pointed out that the journal was falling behind.
 - **I decided:** the AI adds a factual entry at the end of every task, before asking to commit. I add my reasoning.
 - **Why (my reasoning):** _…_
+
+---
+
+## 2026-12-16: slice 3, claim page
+
+### 29. Coverage warnings
+- **Asked:** start slice 3, Task 1.
+- **AI did:**
+  - Wrote 11 unit tests first: they failed to compile because the types didn't exist.
+  - Then wrote `CoverageChecker` and its types in the policies module, and all 11 tests passed in 0.06 s.
+  - Rules covered:
+    - policy not active
+    - incident outside the policy period, with the first and last day counted as inside
+    - loss not covered by the cover type
+    - estimate over the limit
+    - estimate over the reserve, only before a decision (plan decision 1)
+    - excess applies, as information
+- **Deviations from the plan:** none.
 
 ---
 
