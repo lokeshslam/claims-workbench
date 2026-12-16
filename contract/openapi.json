@@ -488,6 +488,42 @@
         },
         "tags" : [ "claim-controller" ]
       }
+    },
+    "/api/v1/messages/{messageId}/retry" : {
+      "post" : {
+        "operationId" : "retryMessage",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "messageId",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "description" : "The adjuster making the request (ADR 0008)",
+          "in" : "header",
+          "name" : "X-Adjuster-Id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "202" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MessageResponse"
+                }
+              }
+            },
+            "description" : "Accepted"
+          }
+        },
+        "tags" : [ "message-controller" ]
+      }
     }
   },
   "components" : {

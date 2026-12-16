@@ -50,4 +50,10 @@ class MessageController {
 		}
 		return messages.send(claimId, request.body().strip(), idempotencyKey, adjuster);
 	}
+
+	@PostMapping("/messages/{messageId}/retry")
+	@ResponseStatus(HttpStatus.ACCEPTED)
+	MessageResponse retryMessage(@PathVariable long messageId, CurrentAdjuster adjuster) {
+		return messages.retry(messageId);
+	}
 }

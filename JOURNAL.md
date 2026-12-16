@@ -723,6 +723,31 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 - **Deviations from the plan:** none.
 - **Why (my reasoning):** _…_
 
+### 55. Background delivery, retries and Retry
+- **Asked:** commit Task 1 and start Task 2.
+- **AI did:**
+  - **Tests first:** unit tests for the retry schedule and the fake gateway, a scripted test gateway, and 7 delivery tests. They failed to compile, as planned.
+  - **Integration tests:** they switch the 2-second schedule off and set a 200 ms timeout.
+  - **Then the delivery code:**
+    - **`RetrySchedule`:** waits of 2, 4, 8 and 16 s, then Failed.
+    - **The message's own state changes:** delivered, a failed attempt, re-queued.
+    - **`FakeRepairerGateway`:** answers after 0.5–1.5 s, and always fails for repairer 4.
+    - **`MessageDelivery`:** one message per transaction, at most 10 per run, each gateway call with a timeout.
+    - **The 2-second schedule** and `POST /messages/{id}/retry`.
+- **A test caught a gap in the plan:**
+  - **What happened:** after Retry, the sender found nothing due (expected 1, got 0).
+  - **Cause:** the same trap the plan guarded against inside the sender. Retry changes the message through JPA, and the queue's plain-SQL lookup doesn't see changes JPA hasn't written yet. In the running app the Retry request commits first, but inside a test's single transaction it doesn't.
+  - **Fix:** instead of each caller remembering to write first, the queue's lookup now writes JPA's pending changes itself before it looks. The extra write in the sender was removed.
+- **Result:** 19 messaging tests pass. Backend 132 tests, as the plan predicted; frontend build clean. The contract gains only the Retry endpoint.
+- **design.md:** `MESSAGE_NOT_FAILED` added, and a known gap: a delivery that timed out may still have arrived, so a message can arrive twice.
+- **Checked against the real app, early** (the plan had this in Task 5; it's the one thing tests deliberately don't cover):
+  - **Sending:** a message sent on MC-2026-0009 (Western Express Garage) was Delivered within 3 s.
+  - **Repeating the same send** returned 202, and the claim still had only one copy.
+  - **Retry:** claim 14's Failed message to Speedline Motors went back to Sending. Its attempts then climbed 1 → 4 at growing gaps, and it was Failed again after 5, about 40 s later: the same state as its seed.
+  - This left one new delivered message on MC-2026-0009 in my local data.
+- **Deviations from the plan:** the write-before-lookup moved from the sender into the queue, and part of Task 5's real-app check was done now.
+- **Why (my reasoning):** _…_
+
 ---
 
 ## Reflection: AI's effect on pace and quality (to write at the end)

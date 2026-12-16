@@ -6,6 +6,7 @@ import java.time.ZoneOffset;
 import java.util.Map;
 import java.util.Optional;
 
+import jakarta.persistence.EntityManager;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Component;
@@ -15,9 +16,11 @@ import org.springframework.stereotype.Component;
 class MessageQueue {
 
 	private final NamedParameterJdbcTemplate jdbc;
+	private final EntityManager entityManager;
 
-	MessageQueue(NamedParameterJdbcTemplate jdbc) {
+	MessageQueue(NamedParameterJdbcTemplate jdbc, EntityManager entityManager) {
 		this.jdbc = jdbc;
+		this.entityManager = entityManager;
 	}
 
 	/**
@@ -41,6 +44,8 @@ class MessageQueue {
 
 	/** Locks the oldest due message for the current transaction. Rows another instance has locked are skipped. */
 	Optional<Long> lockNextDue(Instant now) {
+		// Plain SQL doesn't make JPA write its pending changes first (a previous attempt, a Retry), so write them now.
+		entityManager.flush();
 		return jdbc.queryForList("""
 				select id from repairer_message
 				where delivery_status = 'SENDING' and next_attempt_at <= :now

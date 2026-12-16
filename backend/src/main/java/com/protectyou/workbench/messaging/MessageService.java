@@ -15,6 +15,7 @@ import com.protectyou.workbench.claims.ClaimReference;
 import com.protectyou.workbench.shared.adjuster.Adjuster;
 import com.protectyou.workbench.shared.adjuster.AdjusterRepository;
 import com.protectyou.workbench.shared.adjuster.CurrentAdjuster;
+import com.protectyou.workbench.shared.error.NotFoundException;
 import com.protectyou.workbench.shared.error.RuleViolationException;
 import com.protectyou.workbench.shared.repairer.Repairer;
 import com.protectyou.workbench.shared.repairer.RepairerRepository;
@@ -62,6 +63,18 @@ public class MessageService {
 			throw new RuleViolationException("IDEMPOTENCY_KEY_REUSED",
 					"This Idempotency-Key was already used for a different message on this claim");
 		}
+		return view(message);
+	}
+
+	/** Sends a Failed message again from the start: attempts reset, error cleared, due at once. */
+	@Transactional
+	public MessageResponse retry(long messageId) {
+		RepairerMessage message = messages.findById(messageId)
+				.orElseThrow(() -> new NotFoundException("message", messageId));
+		if (message.getStatus() != DeliveryStatus.FAILED) {
+			throw new RuleViolationException("MESSAGE_NOT_FAILED", "Only a message that failed to deliver can be retried");
+		}
+		message.requeue(clock.instant());
 		return view(message);
 	}
 

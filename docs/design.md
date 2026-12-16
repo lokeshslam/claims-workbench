@@ -263,7 +263,7 @@ Every error is an RFC 9457 problem details body with an extra `code` field.
 | 409 | `STALE_VERSION` (includes the current version, who changed the claim, and when) |
 | 413 | `FILE_TOO_LARGE` |
 | 415 | `UNSUPPORTED_FILE_TYPE` |
-| 422 | `TRANSITION_NOT_ALLOWED`, `WRONG_STAGE`, `ASSESSMENT_REQUIRED`, `REASON_REQUIRED`, `WARNINGS_NOT_ACKNOWLEDGED`, `PAYMENT_EXCEEDS_OUTSTANDING`, `CURRENCY_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `NO_REPAIRER` |
+| 422 | `TRANSITION_NOT_ALLOWED`, `WRONG_STAGE`, `ASSESSMENT_REQUIRED`, `REASON_REQUIRED`, `WARNINGS_NOT_ACKNOWLEDGED`, `PAYMENT_EXCEEDS_OUTSTANDING`, `CURRENCY_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `NO_REPAIRER`, `MESSAGE_NOT_FAILED` |
 
 ## 6. Failure handling
 
@@ -312,6 +312,7 @@ Loaded by a Flyway migration in a separate location that only the `local` profil
 | Property claim screens | Motor flow first | Property-specific incident and loss details |
 | Document storage | Basic depth | Object storage, virus scanning, retention rules, upload deduplication |
 | Real repairer integration | No partner system exists | Partner API, signed inbound callbacks, delivery receipts |
+| Duplicate delivery after a timeout | A delivery that timed out may still have arrived, and the retry sends it again (at least once) | The repairer's system ignores a message id it has already received (the id goes with every delivery) |
 | Currency conversion | Totals are per currency on purpose | Exchange-rate source and reporting in a base currency |
 | End-to-end tests | Time | Browser tests of the core workflow |
 

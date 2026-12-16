@@ -53,6 +53,34 @@ public class RepairerMessage {
 	protected RepairerMessage() {
 	}
 
+	void markDelivered(Instant now) {
+		attempts++;
+		status = DeliveryStatus.DELIVERED;
+		deliveredAt = now;
+		nextAttemptAt = null;
+		lastError = null;
+	}
+
+	/** Schedules the next attempt, or marks the message Failed once the retry schedule runs out (design.md section 6). */
+	void recordFailedAttempt(String error, Instant now) {
+		attempts++;
+		lastError = error;
+		RetrySchedule.waitAfter(attempts).ifPresentOrElse(
+				wait -> nextAttemptAt = now.plus(wait),
+				() -> {
+					status = DeliveryStatus.FAILED;
+					nextAttemptAt = null;
+				});
+	}
+
+	/** Sends a Failed message again from the start. */
+	void requeue(Instant now) {
+		status = DeliveryStatus.SENDING;
+		attempts = 0;
+		lastError = null;
+		nextAttemptAt = now;
+	}
+
 	public Long getId() {
 		return id;
 	}
