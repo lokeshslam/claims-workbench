@@ -673,6 +673,34 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 - **Time spent on slice 6:** _…_
 - **Why (my reasoning):** _…_
 
+### 53. Slice 7 plan
+- **Asked:** commit the back link and workload strip as one commit, skip the over-limit reserve warning, and write the slice 7 plan.
+- **AI read before planning:**
+  - design.md sections 5 and 6, ADR 0007 and the roadmap's slice 7 section
+  - the existing `repairer_message` table and its constraints
+  - the sample data: Speedline Motors (repairer 4) fails, and claims 14 and 16 use it; claim 14 already has a Failed message; 6 of the 25 claims have no repairer
+- **AI checked the unknowns before planning around them:**
+  - **Frontend tests:** four of them render the whole claim page, and each will need a messages handler.
+  - **`crypto.randomUUID`:** works in the frontend test environment. The AI checked with a throwaway test, then deleted it.
+  - **Test gateway:** integration tests pick up `@Component` classes from test sources, so a scripted gateway can replace the fake one.
+- **Two problems the AI found while planning, and designed around:**
+  - **Tests can't observe the real background sender.** Each test runs in a transaction that is rolled back, which a background thread can't see. So tests call the sender directly with a chosen "now", and the 2-second schedule is off in tests. That also lets retry timing be tested without waiting 30 s. The schedule itself is checked against the running app.
+  - **The sender could pick the same message twice in one run.** It finds the next due message with plain SQL, which doesn't make JPA save pending changes first. The plan saves them explicitly after each attempt.
+- **AI corrected its own first draft:**
+  - The message entity's state-change methods were in Task 1 but needed Task 2's retry schedule. They moved to Task 2, so the schedule is written test-first.
+  - A TypeScript null check on the claim's repairer wouldn't have reached inside callbacks. It's now copied into a local constant first.
+- **AI proposed:** 5 tasks (send and list; background delivery and Retry; replies; messages panel; simulated reply and the full demo check) and 8 decisions, including:
+  - **Repeated sends:** settled by Postgres with `insert … on conflict do nothing`, so two simultaneous repeats need no error handling.
+  - **One message per transaction:** a row is locked only while its own delivery runs. Delivery is at least once, recorded as a known gap.
+  - **Every stage:** messaging is allowed at any stage.
+  - **Three new error codes:** `NO_REPAIRER`, `MESSAGE_NOT_FAILED`, `WRONG_REPAIRER`.
+  - **Revised estimates** are `{amount, currency}` in the claim's currency, and the reply text becomes the estimate's description.
+  - **Idempotency key:** a new key whenever the draft text changes.
+- **Estimate:** 75 min (the roadmap had 45). If time runs short, the design's cut order drops inbound replies (Tasks 3 and 5) first.
+- **Expected test counts:** backend 113 → 138, frontend 45 → 53.
+- **I decided:** started Task 1 without changing any of the 8 decisions.
+- **Why (my reasoning):** _…_
+
 ---
 
 ## Reflection: AI's effect on pace and quality (to write at the end)
