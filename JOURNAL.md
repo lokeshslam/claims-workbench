@@ -30,12 +30,10 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 ### 02. What "check policy coverage" means
 - **AI proposed:** show only / show plus warnings / automatic decision. It recommended warnings.
 - **I decided:** show plus warnings; the adjuster decides ([ADR 0002](docs/adr/0002-coverage-warnings.md)).
-- **Why (my reasoning):** _…_
 
 ### 03. Defining "potential" liability
 - **AI proposed:** worst case under the policy / gap to the latest estimate / both. It recommended worst case as the figure and the estimate gap as a warning.
 - **I decided:** as recommended ([ADR 0003](docs/adr/0003-liability-exposure.md)).
-- **Why (my reasoning):** _…_
 
 ### 04. Currency
 - **AI proposed:** totals grouped per currency, never added together. Its examples used euros.
@@ -46,12 +44,10 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 ### 05. Repairer communication
 - **AI proposed:** log only / background sending with simulated replies / plus a separate repairer screen.
 - **I decided:** background sending with simulated replies ([ADR 0007](docs/adr/0007-repairer-messaging.md)).
-- **Why (my reasoning):** _…_
 
 ### 06. Claim lifecycle
 - **AI proposed:** Open → Under review ⇄ Awaiting info → Approved or Declined → Settled → Closed, with reopen, plus rules for Approved, Declined and reopen.
 - **I decided:** accepted as proposed ([ADR 0005](docs/adr/0005-claim-lifecycle.md)).
-- **Why (my reasoning):** _…_
 
 ### 07. Assessments
 - **AI proposed:** free-text note / structured assessment / structured plus authority limits.
@@ -61,16 +57,13 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 ### 08. Who is the adjuster
 - **AI proposed:** one built-in adjuster / adjuster picker / real sign-in.
 - **I decided:** adjuster picker ([ADR 0008](docs/adr/0008-adjuster-picker.md)).
-- **Why (my reasoning):** _…_
 
 ### 09. One service or several
 - **AI proposed:** one service split into modules / several services / one unstructured service.
 - **I decided:** one service split into modules ([ADR 0009](docs/adr/0009-one-service-with-modules.md)).
-- **Why (my reasoning):** _…_
 
 ### 10. Backend
 - **I decided:** Spring Boot over .NET ([ADR 0010](docs/adr/0010-spring-boot.md)).
-- **Why (my reasoning):** _…_
 
 ### 11. Database
 - **I decided:** PostgreSQL in Docker, and I asked for the justification to be written down. Claude drafted it, plus answers to likely "why not X?" questions ([ADR 0011](docs/adr/0011-postgresql.md)).
@@ -79,17 +72,14 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 ### 12. Frontend
 - **AI proposed:** React + TanStack Query / Angular / server-rendered pages.
 - **I decided:** React + TanStack Query ([ADR 0012](docs/adr/0012-react-tanstack-query.md)).
-- **Why (my reasoning):** _…_
 
 ### 13. API contract
 - **AI proposed:** contract first / code first with a committed contract file / no formal contract. It recommended against contract first because Java code generators may lag Spring Boot 4.2.
 - **I decided:** code first with a committed contract file ([ADR 0013](docs/adr/0013-api-contract.md)).
-- **Why (my reasoning):** _…_
 
 ### 14. UI components
 - **AI proposed:** plain CSS / Mantine / MUI.
 - **I decided:** Mantine ([ADR 0014](docs/adr/0014-mantine.md)).
-- **Why (my reasoning):** _…_
 
 ### 15. Design review
 - **AI did:** presented the design in five sections (architecture, data model, API, screens, testing and build order). I approved each one.
@@ -106,8 +96,7 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
   - Default caseload sort is longest-waiting first.
   - An unknown adjuster gets 401.
 - **I decided:** after reviewing them, keep all six.
-- **Why (my reasoning):** _…_
-- **Time spent:** _…_
+- **Time spent:** not visible in the commit times: the whole design was committed in one go at 13:33.
 
 ---
 
@@ -122,7 +111,6 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
   - Build step by step in this session, not with background agents.
   - Claude commits after I review each task.
   - Building on `main` is fine.
-- **Why (my reasoning):** _…_
 
 ### 17. Backend and local database (commit `c84806e`)
 - **AI did:**
@@ -144,7 +132,7 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
   - Stopped the backend: the proxy returned 502, which the badge shows as "Backend unavailable".
   - Wrote the README run steps and followed them.
 - **Browser check (mine):** _…_
-- **Time spent on slice 1:** _…_
+- **Time spent on slice 1:** about 13 min (13:33–13:46, from commit times).
 
 ---
 
@@ -160,7 +148,6 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
   6. The picker defaults to the first adjuster.
 - **AI checked before writing code:** that Spring 7 names status 422 `UNPROCESSABLE_CONTENT` (the old name is deprecated), and that Mantine 9 has a test mode.
 - **I decided:** confirmed all six decisions.
-- **Why (my reasoning):** _…_
 
 ### 21. Database schema (commit `039abaa`)
 - **AI did:**
@@ -204,7 +191,7 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
   - Fixed by changing only the test, to find the picker by role (`combobox`).
 - **What the AI should have done:** it had noticed this risk while writing the plan and still planned the label-based query.
 - **Browser check (mine):** _…_
-- **Time spent on slice 2:** _…_
+- **Time spent on slice 2:** about 19 min (13:46–14:05, from commit times), plus a journal catch-up committed at 14:20.
 
 ---
 
@@ -223,7 +210,6 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
   - Amounts travel as strings in JSON.
   - Blocked reasons appear as visible text, not hover tooltips.
 - **I decided:** started Task 1 without changing any of the 8 decisions.
-- **Why (my reasoning):** _…_
 
 ### 28. The journal fell behind
 - **What happened:** I noticed the journal hadn't changed during slices 1 and 2 and asked about it. Only the design-session entries existed. The AI had ended every task with "review, journal, commit", but only the commits happened, and it never pointed out that the journal was falling behind.
@@ -359,7 +345,7 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
   - Claim 999 gives 404.
 - **Browser check (mine):** _…_
 - **Deviations from the plan:** none.
-- **Time spent on slice 3:** _…_
+- **Time spent on slice 3:** about 21 min (14:20–14:41, from commit times).
 
 ---
 
@@ -384,7 +370,6 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
   - The conflict message appears inside the dialog, keeping the typed input.
   - The two-adjuster demo needs a private window, because the chosen adjuster is shared across normal tabs through `localStorage`.
 - **I decided:** started Task 1 without changing any of the 7 decisions. That keeps `localStorage` and the private-window demo, rather than switching to per-tab storage.
-- **Why (my reasoning):** _…_
 
 ### 37. Suggested payment amount and shared rule checking
 - **Asked:** commit the plan and start Task 1.
@@ -460,7 +445,7 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
   - Claims 2 and 4 were left untouched for my browser check.
 - **Browser check (mine, two windows):** _…_
 - **Deviations from the plan:** none. The scripted check on claims 13 and 15 is an extra.
-- **Time spent on slice 4:** _…_
+- **Time spent on slice 4:** about 18 min (14:41–14:59, from commit times).
 
 ---
 
@@ -479,7 +464,6 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
   - Every assessment increases the claim version.
   - The slice 4 conflict message becomes a component shared by both dialogs.
 - **I decided:** started Task 1 without changing any of the 7 decisions.
-- **Why (my reasoning):** _…_
 
 ### 42. Assessment rules
 - **Asked:** commit the plan and start Task 1.
@@ -548,7 +532,7 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 - **My decision on the observation:** restrict `payable` to Approved claims (entry 46).
 - **Browser demo (mine, claim 12, review → assessment → approve → settle → close):** _…_
 - **Deviations from the plan:** none. The scripted chain on claim 2 is an extra.
-- **Time spent on slice 5:** _…_
+- **Time spent on slice 5:** about 16 min (14:59–15:15, from commit times), including the suggested-payment change.
 
 ### 46. Suggested payment only while Approved
 - **Asked:** restrict `payable` to Approved claims, following the AI's observation in entry 45.
@@ -584,7 +568,6 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
   - The workload strip ignores the list's filters.
 - **Expected test counts:** backend 97 → 113, frontend 36 → 42.
 - **I decided:** started Task 1 without changing any of the 7 decisions.
-- **Why (my reasoning):** _…_
 
 ### 48. Caseload list endpoint
 - **Asked:** commit the plan and start Task 1.
@@ -671,7 +654,7 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 - **My browser check** (the steps in the plan's Task 4, Step 4): _…_
 - **Result:** frontend 45 tests (36 + 9: the 6 planned, the 1 extra search test from entry 50, and the 2 back-link tests from entry 51). Backend 113. Build and lint clean.
 - **Deviations from the plan:** no database reset before the check, and the strip test is scoped to the strip.
-- **Time spent on slice 6:** _…_
+- **Time spent on slice 6:** about 33 min (15:15–15:48, from commit times).
 - **Why (my reasoning):** _…_
 
 ---
@@ -704,7 +687,6 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 - **Estimate:** 75 min (the roadmap had 45). If time runs short, the design's cut order drops inbound replies (Tasks 3 and 5) first.
 - **Expected test counts:** backend 113 → 138, frontend 45 → 53.
 - **I decided:** started Task 1 without changing any of the 8 decisions.
-- **Why (my reasoning):** _…_
 
 ### 54. Send and list repairer messages
 - **Asked:** commit the plan and start Task 1.
@@ -808,7 +790,7 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
   - The write-before-lookup moved into the queue (entry 55).
   - Most of the real-app check was done in Tasks 2 and 3, not here.
 - **My browser check (the full demo flow on MC-2026-0012, plan Task 5 Step 4):** _…_
-- **Time spent on slice 7:** _…_
+- **Time spent on slice 7:** about 30 min (15:48–16:18, from commit times).
 
 ---
 
@@ -878,7 +860,7 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 - **Checked against the real app:** done in Task 1 (entry 60) through the same frontend proxy the panel uses: upload, byte-identical download, Spring's own 10 MB limit, the wrong-type refusal, and delete.
 - **Deviations from the plan:** the download test's reply body.
 - **My browser check (attach a PDF to MC-2026-0012, download it, delete it; Upload disabled while busy):** _…_
-- **Time spent on slice 8:** _…_
+- **Time spent on slice 8:** about 16 min (16:18–16:34, from commit times).
 
 ---
 
@@ -906,7 +888,6 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
     - an AI-labelled fact index under the Reflection prompts, with the reflection itself left to me
 - **Estimate:** 30 min (the roadmap had 15). The roadmap total is now about 6 h 35 min.
 - **I decided:** started Task 1 without changing any of the 7 decisions.
-- **Why (my reasoning):** _…_
 
 ### 63. README, design.md and journal wrap-up
 - **Asked:** commit the plan and start Task 1.
@@ -960,7 +941,7 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 - **Teardown:** the clone's servers, container, volume, network and folder were all removed. `docker compose ls` shows only my original project.
 - **Limits of this check:** Maven and npm downloads on this machine are shared, so the run proves the repository is complete, not that a machine with nothing cached would work. Ports 8080 and 5173 are fixed, so the clone needed my servers stopped.
 - **Deviations from the plan:** none.
-- **Time spent on slice 9:** _…_
+- **Time spent on slice 9:** about 11 min (16:34–16:45, from commit times).
 
 ---
 
@@ -1021,7 +1002,7 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 - **Result:** both passed on the first run. Frontend 63 tests, as the plan predicted; build clean, lint with 0 warnings. Backend unchanged at 147.
 - **Deviations from the plan:** none.
 - **My browser check** (the plan's Task 2 Step 6, including stopping the backend to see the red bar): _…_
-- **Time spent on slice 10:** _…_
+- **Time spent on slice 10:** about 22 min (16:45–17:07, from commit times).
 
 ---
 
