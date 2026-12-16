@@ -1,3 +1,5 @@
+import { getStoredAdjusterId } from '../shared/adjuster'
+
 /** RFC 9457 problem details, plus the `code` field every backend error carries. */
 export interface ProblemDetail {
   type?: string
@@ -23,12 +25,16 @@ export class ApiError extends Error {
 
 /** GET a JSON resource from the backend. Throws ApiError for any non-2xx response. */
 export async function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
-  const response = await fetch(new URL(path, window.location.origin), {
-    headers: { Accept: 'application/json' },
-    signal,
-  })
+  const response = await fetch(new URL(path, window.location.origin), { headers: requestHeaders(), signal })
   if (!response.ok) throw new ApiError(response.status, await readProblem(response))
   return (await response.json()) as T
+}
+
+function requestHeaders(): Record<string, string> {
+  const headers: Record<string, string> = { Accept: 'application/json' }
+  const adjusterId = getStoredAdjusterId()
+  if (adjusterId !== null) headers['X-Adjuster-Id'] = String(adjusterId)
+  return headers
 }
 
 async function readProblem(response: Response): Promise<ProblemDetail | undefined> {

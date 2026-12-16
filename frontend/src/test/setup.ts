@@ -25,9 +25,13 @@ class ResizeObserverStub {
 }
 window.ResizeObserver = ResizeObserverStub as unknown as typeof ResizeObserver
 
+// Mantine's dropdowns scroll the active option into view; jsdom has no layout to scroll.
+window.HTMLElement.prototype.scrollIntoView = () => {}
+
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
 afterEach(() => {
   cleanup()
   server.resetHandlers()
+  localStorage.clear()
 })
 afterAll(() => server.close())
