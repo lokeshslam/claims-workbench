@@ -946,6 +946,34 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 - **Deviations from the plan:** the slice headings, and the split "overrode" list.
 - **Why (my reasoning):** _…_
 
+### 64. Clean-clone run-through
+- **Asked:** commit Task 1 and start Task 2.
+- **AI did:** followed the README word for word on a fresh copy of the committed repository (commit `efc41f9`).
+  - **The copy:** cloned into a folder named `workbench-clean-clone`, so Docker treated it as its own project, with its database on port 5441 (the README's other-port instructions). My `claims-workbench` database kept running, untouched.
+  - **My servers:** stopped for the run, and restarted afterwards.
+  - **No `JAVA_HOME`:** the AI set none, as a reader following the README wouldn't. The `java` on the path is 25, so the README's steps work as written.
+- **Results on the clean clone:**
+  - **Backend:** `./mvnw verify` passed 147 tests.
+  - **Frontend:** `npm install` reported 0 vulnerabilities. `npm test` passed 59, the build succeeded, and lint showed 0 warnings.
+  - **The app:** it served `/claims` on fresh sample data: 25 claims, 3 messages, no documents.
+- **The walkthrough, checked against fresh data:** every number and behaviour the README quotes held.
+  - **Caseload:** MC-2026-0012 is in Ananya's default view, with ₹70,000 outstanding and 1 warning.
+  - **Warnings:** ₹15,000 over the reserve, and the ₹5,000 excess. Exposure ₹70,000 / ₹4,95,000.
+  - **Estimates:** ₹62,000 and ₹85,000. Approve is blocked with its reason.
+  - **Assessment:** Accept, ₹85,000 approved, ₹80,000 reserve. Approve is then allowed, and the suggested payment is ₹80,000.
+  - **Messaging:** a message was Delivered in 3 s, and the simulated reply's estimate went to the top of the list.
+  - **Edit conflict on MC-2026-0013:** after Vikram's change, Ananya's stale change got 409, naming "Vikram Mehta" and the time.
+  - **A revised estimate before a decision** (MC-2026-0009) raised "exceeds the reserve by ₹15,000".
+  - **Documents:** the round trip came back byte-identical, and the delete left no files.
+  - **The failing repairer:** the retried MC-2026-0014 message was Failed again after 5 attempts, at about 41 s.
+  - **Search:** "iyer" finds MC-2026-0012.
+- **README corrections needed:** none.
+- **Teardown:** the clone's servers, container, volume, network and folder were all removed. `docker compose ls` shows only my original project.
+- **Limits of this check:** Maven and npm downloads on this machine are shared, so the run proves the repository is complete, not that a machine with nothing cached would work. Ports 8080 and 5173 are fixed, so the clone needed my servers stopped.
+- **Deviations from the plan:** none.
+- **Time spent on slice 9:** _…_
+- **Why (my reasoning):** _…_
+
 ---
 
 ## Reflection: AI's effect on pace and quality (to write at the end)
