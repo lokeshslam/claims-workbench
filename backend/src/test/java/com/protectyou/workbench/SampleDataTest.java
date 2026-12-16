@@ -3,13 +3,19 @@ package com.protectyou.workbench;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 
+import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /** Loads the sample data the way a local run does, so a broken seed file fails the build. */
 @IntegrationTest
@@ -18,6 +24,24 @@ class SampleDataTest {
 
 	@Autowired
 	JdbcTemplate jdbc;
+
+	@Autowired
+	MockMvc mockMvc;
+
+	@Test
+	void showsEveryWarningSomewhereInTheSampleData() throws Exception {
+		Set<String> codes = new TreeSet<>();
+		for (long claimId = 1; claimId <= 25; claimId++) {
+			String json = mockMvc.perform(get("/api/v1/claims/{id}", claimId).header("X-Adjuster-Id", 1))
+					.andExpect(status().isOk())
+					.andReturn().getResponse().getContentAsString();
+			List<String> claimCodes = JsonPath.read(json, "$.warnings[*].code");
+			codes.addAll(claimCodes);
+		}
+
+		assertThat(codes).containsExactlyInAnyOrder("POLICY_NOT_ACTIVE", "INCIDENT_OUTSIDE_POLICY_PERIOD",
+				"LOSS_NOT_COVERED", "ESTIMATE_EXCEEDS_LIMIT", "ESTIMATE_EXCEEDS_RESERVE", "EXCESS_APPLIES");
+	}
 
 	@Test
 	void loadsTheSampleDataSet() {

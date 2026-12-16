@@ -20,6 +20,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/claims/{claimId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getClaim"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/claims/{claimId}/estimates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listEstimates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -28,6 +60,99 @@ export interface components {
             /** Format: int64 */
             id: number;
             name: string;
+        };
+        ClaimDetailResponse: {
+            assignedAdjuster: components["schemas"]["AdjusterResponse"];
+            claimant: components["schemas"]["ClaimantResponse"];
+            currency: string;
+            /** Format: int64 */
+            id: number;
+            incident: components["schemas"]["IncidentResponse"];
+            /** @enum {string} */
+            market: "IN_NORTH" | "IN_SOUTH" | "IN_EAST" | "IN_WEST" | "SG" | "AE";
+            money: components["schemas"]["MoneySummaryResponse"];
+            nextStages: components["schemas"]["StageOptionResponse"][];
+            number: string;
+            policy: components["schemas"]["PolicyResponse"];
+            repairer: components["schemas"]["RepairerResponse"] | null;
+            /** Format: date-time */
+            reportedAt: string;
+            /** @enum {string} */
+            status: "OPEN" | "UNDER_REVIEW" | "AWAITING_INFO" | "APPROVED" | "DECLINED" | "SETTLED" | "CLOSED";
+            /** @enum {string} */
+            type: "MOTOR" | "PROPERTY";
+            /** Format: int64 */
+            version: number;
+            warnings: components["schemas"]["WarningResponse"][];
+        };
+        ClaimantResponse: {
+            email: string | null;
+            name: string;
+            phone: string | null;
+        };
+        EstimateResponse: {
+            amount: components["schemas"]["MoneyResponse"];
+            description: string;
+            /** Format: int64 */
+            id: number;
+            /** Format: date-time */
+            receivedAt: string;
+            repairer: components["schemas"]["RepairerResponse"];
+        };
+        IncidentResponse: {
+            /** Format: date */
+            date: string;
+            description: string;
+            location: string;
+            /** @enum {string} */
+            lossType: "OWN_DAMAGE" | "THIRD_PARTY" | "THEFT" | "FIRE" | "WATER_DAMAGE";
+        };
+        MoneyResponse: {
+            amount: string;
+            currency: string;
+        };
+        MoneySummaryResponse: {
+            latestEstimate: components["schemas"]["MoneyResponse"] | null;
+            outstanding: components["schemas"]["MoneyResponse"];
+            paid: components["schemas"]["MoneyResponse"];
+            potential: components["schemas"]["MoneyResponse"];
+            reserve: components["schemas"]["MoneyResponse"];
+        };
+        PolicyResponse: {
+            /** @enum {string} */
+            coverType: "COMPREHENSIVE" | "THIRD_PARTY_ONLY" | "PROPERTY_STANDARD";
+            /** Format: date */
+            endDate: string;
+            excess: components["schemas"]["MoneyResponse"];
+            holderName: string;
+            /** Format: int64 */
+            id: number;
+            limit: components["schemas"]["MoneyResponse"];
+            number: string;
+            /** Format: date */
+            startDate: string;
+            /** @enum {string} */
+            status: "ACTIVE" | "CANCELLED" | "LAPSED";
+            vehicleRegistration: string | null;
+        };
+        RepairerResponse: {
+            city: string;
+            /** Format: int64 */
+            id: number;
+            name: string;
+        };
+        StageOptionResponse: {
+            allowed: boolean;
+            blockedReason: string | null;
+            /** @enum {string} */
+            to: "OPEN" | "UNDER_REVIEW" | "AWAITING_INFO" | "APPROVED" | "DECLINED" | "SETTLED" | "CLOSED";
+        };
+        WarningResponse: {
+            amount: components["schemas"]["MoneyResponse"] | null;
+            code: string;
+            message: string;
+            /** @enum {string} */
+            severity: "WARNING" | "INFO";
         };
     };
     responses: never;
@@ -54,6 +179,56 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdjusterResponse"][];
+                };
+            };
+        };
+    };
+    getClaim: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description The adjuster making the request (ADR 0008) */
+                "X-Adjuster-Id": number;
+            };
+            path: {
+                claimId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClaimDetailResponse"];
+                };
+            };
+        };
+    };
+    listEstimates: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description The adjuster making the request (ADR 0008) */
+                "X-Adjuster-Id": number;
+            };
+            path: {
+                claimId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstimateResponse"][];
                 };
             };
         };

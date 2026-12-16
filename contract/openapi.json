@@ -30,6 +30,81 @@
         },
         "tags" : [ "adjuster-controller" ]
       }
+    },
+    "/api/v1/claims/{claimId}" : {
+      "get" : {
+        "operationId" : "getClaim",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "claimId",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "description" : "The adjuster making the request (ADR 0008)",
+          "in" : "header",
+          "name" : "X-Adjuster-Id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ClaimDetailResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "claim-controller" ]
+      }
+    },
+    "/api/v1/claims/{claimId}/estimates" : {
+      "get" : {
+        "operationId" : "listEstimates",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "claimId",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "description" : "The adjuster making the request (ADR 0008)",
+          "in" : "header",
+          "name" : "X-Adjuster-Id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/EstimateResponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "claim-controller" ]
+      }
     }
   },
   "components" : {
@@ -46,6 +121,267 @@
           }
         },
         "required" : [ "id", "name" ]
+      },
+      "ClaimDetailResponse" : {
+        "type" : "object",
+        "properties" : {
+          "assignedAdjuster" : {
+            "$ref" : "#/components/schemas/AdjusterResponse"
+          },
+          "claimant" : {
+            "$ref" : "#/components/schemas/ClaimantResponse"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "incident" : {
+            "$ref" : "#/components/schemas/IncidentResponse"
+          },
+          "market" : {
+            "type" : "string",
+            "enum" : [ "IN_NORTH", "IN_SOUTH", "IN_EAST", "IN_WEST", "SG", "AE" ]
+          },
+          "money" : {
+            "$ref" : "#/components/schemas/MoneySummaryResponse"
+          },
+          "nextStages" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/StageOptionResponse"
+            }
+          },
+          "number" : {
+            "type" : "string"
+          },
+          "policy" : {
+            "$ref" : "#/components/schemas/PolicyResponse"
+          },
+          "repairer" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/RepairerResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "reportedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "OPEN", "UNDER_REVIEW", "AWAITING_INFO", "APPROVED", "DECLINED", "SETTLED", "CLOSED" ]
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "MOTOR", "PROPERTY" ]
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "warnings" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/WarningResponse"
+            }
+          }
+        },
+        "required" : [ "assignedAdjuster", "claimant", "currency", "id", "incident", "market", "money", "nextStages", "number", "policy", "repairer", "reportedAt", "status", "type", "version", "warnings" ]
+      },
+      "ClaimantResponse" : {
+        "type" : "object",
+        "properties" : {
+          "email" : {
+            "type" : [ "string", "null" ]
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "email", "name", "phone" ]
+      },
+      "EstimateResponse" : {
+        "type" : "object",
+        "properties" : {
+          "amount" : {
+            "$ref" : "#/components/schemas/MoneyResponse"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "receivedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "repairer" : {
+            "$ref" : "#/components/schemas/RepairerResponse"
+          }
+        },
+        "required" : [ "amount", "description", "id", "receivedAt", "repairer" ]
+      },
+      "IncidentResponse" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "location" : {
+            "type" : "string"
+          },
+          "lossType" : {
+            "type" : "string",
+            "enum" : [ "OWN_DAMAGE", "THIRD_PARTY", "THEFT", "FIRE", "WATER_DAMAGE" ]
+          }
+        },
+        "required" : [ "date", "description", "location", "lossType" ]
+      },
+      "MoneyResponse" : {
+        "type" : "object",
+        "properties" : {
+          "amount" : {
+            "type" : "string"
+          },
+          "currency" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "amount", "currency" ]
+      },
+      "MoneySummaryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "latestEstimate" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/MoneyResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "outstanding" : {
+            "$ref" : "#/components/schemas/MoneyResponse"
+          },
+          "paid" : {
+            "$ref" : "#/components/schemas/MoneyResponse"
+          },
+          "potential" : {
+            "$ref" : "#/components/schemas/MoneyResponse"
+          },
+          "reserve" : {
+            "$ref" : "#/components/schemas/MoneyResponse"
+          }
+        },
+        "required" : [ "latestEstimate", "outstanding", "paid", "potential", "reserve" ]
+      },
+      "PolicyResponse" : {
+        "type" : "object",
+        "properties" : {
+          "coverType" : {
+            "type" : "string",
+            "enum" : [ "COMPREHENSIVE", "THIRD_PARTY_ONLY", "PROPERTY_STANDARD" ]
+          },
+          "endDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "excess" : {
+            "$ref" : "#/components/schemas/MoneyResponse"
+          },
+          "holderName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "limit" : {
+            "$ref" : "#/components/schemas/MoneyResponse"
+          },
+          "number" : {
+            "type" : "string"
+          },
+          "startDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "ACTIVE", "CANCELLED", "LAPSED" ]
+          },
+          "vehicleRegistration" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "coverType", "endDate", "excess", "holderName", "id", "limit", "number", "startDate", "status", "vehicleRegistration" ]
+      },
+      "RepairerResponse" : {
+        "type" : "object",
+        "properties" : {
+          "city" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "city", "id", "name" ]
+      },
+      "StageOptionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "allowed" : {
+            "type" : "boolean"
+          },
+          "blockedReason" : {
+            "type" : [ "string", "null" ]
+          },
+          "to" : {
+            "type" : "string",
+            "enum" : [ "OPEN", "UNDER_REVIEW", "AWAITING_INFO", "APPROVED", "DECLINED", "SETTLED", "CLOSED" ]
+          }
+        },
+        "required" : [ "allowed", "blockedReason", "to" ]
+      },
+      "WarningResponse" : {
+        "type" : "object",
+        "properties" : {
+          "amount" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/MoneyResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "severity" : {
+            "type" : "string",
+            "enum" : [ "WARNING", "INFO" ]
+          }
+        },
+        "required" : [ "amount", "code", "message", "severity" ]
       }
     }
   }

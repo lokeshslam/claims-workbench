@@ -302,6 +302,24 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
   - README has an API contract section (including why the generator runs through `npx`) and lists `contract/` in the layout.
   - Backend 45 tests and frontend 9 tests pass; build and lint are clean.
 
+### 33. Claim detail and estimates API
+- **Asked:** commit Task 4 and start Task 5.
+- **AI did:**
+  - Wrote a test-data helper and 9 API tests first. All 9 failed (404, the endpoints didn't exist).
+  - Then built `GET /api/v1/claims/{id}` and `GET /api/v1/claims/{id}/estimates`. The claims module asks the policies module for the policy and the assessments module for the approval fact, through their public services. Their repositories are package-private, so the compiler stops any module reaching into another's tables.
+  - Added a sample-data test: all 25 sample claims load through the API, and between them they show all six warnings.
+  - The contract test caught the new endpoints, and the contract and frontend types were regenerated. Nullable fields come out as `X | null` in TypeScript, as designed.
+- **Test results:** backend 55, frontend 9, type check clean.
+- **Problem found, cause investigated:**
+  - The first run of the new tests failed: the application couldn't start because Flyway got `java.io.EOFException` connecting to the test database. Two reruns passed 9/9.
+  - The AI looked at the Testcontainers library and confirmed it already waits for Postgres to log "ready" twice, so the database itself was ready.
+  - The most likely cause is Docker Desktop on macOS dropping the first connection through its port forwarding. Frequency: once in about 12 test-container starts so far.
+  - The AI brought me three options: retry the connection at startup, add extra test-only wait checks, or leave it.
+- **I decided:** retry the first database connection at startup (`spring.flyway.connect-retries=3`). This also helps a real local run where the app starts before the Docker database is ready.
+- **Verified:** the full suite passes (55/55) with the setting. That run didn't hit the intermittent failure, so this shows the setting is harmless. That it prevents the failure is reasoned from the cause, not yet demonstrated.
+- **Why (my reasoning):** _…_
+- **Hibernate check:** the new entities passed Hibernate's schema validation against the real database on the first try, including the `char(3)` currency mapping the plan flagged as a risk.
+
 ---
 
 ## Reflection: AI's effect on pace and quality (to write at the end)
