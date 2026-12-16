@@ -120,16 +120,32 @@ describe('CaseloadPage', () => {
     await waitFor(() => expect(requests.at(-1)?.get('sort')).toBe('outstanding,asc'))
   })
 
-  it('shows the workload: claims per stage and totals for each currency', async () => {
+  it('shows a tile per stage and the exposure in each currency', async () => {
     serve()
     renderCaseload()
 
-    // Scoped to the strip: the stage filter's dropdown also lists every stage.
-    const strip = await screen.findByRole('region', { name: 'Workload' })
-    expect(within(strip).getByText('Under review 6')).toBeInTheDocument()
-    expect(within(strip).queryByText(/^Declined/)).not.toBeInTheDocument()
-    expect(within(strip).getByText('Outstanding ₹12,40,000 · Potential ₹58,00,000 · 14 claims')).toBeInTheDocument()
-    expect(within(strip).getByText(/^Outstanding SGD\s4,200 · Potential SGD\s18,000 · 2 claims$/)).toBeInTheDocument()
+    const workload = await screen.findByRole('region', { name: 'Workload' })
+    expect(within(workload).getByRole('button', { name: 'Under review, 6 claims' })).toBeInTheDocument()
+    expect(within(workload).getByRole('button', { name: 'Closed, 1 claim' })).toBeInTheDocument()
+    expect(within(workload).getByText('₹12,40,000')).toBeInTheDocument()
+    expect(within(workload).getByText('₹58,00,000')).toBeInTheDocument()
+    expect(within(workload).getByText(/^SGD\s4,200$/)).toBeInTheDocument()
+    expect(within(workload).getByText(/^SGD\s18,000$/)).toBeInTheDocument()
+  })
+
+  it('filters to a stage from its tile, and back to every active stage on a second click', async () => {
+    const user = userEvent.setup()
+    const requests = serve()
+    renderCaseload()
+    const tile = await screen.findByRole('button', { name: 'Awaiting info, 3 claims' })
+
+    await user.click(tile)
+    await waitFor(() => expect(requests.at(-1)?.get('status')).toBe('AWAITING_INFO'))
+    expect(tile).toHaveAttribute('aria-pressed', 'true')
+
+    await user.click(tile)
+    await waitFor(() => expect(requests.at(-1)?.get('status')).toBe('OPEN,UNDER_REVIEW,AWAITING_INFO,APPROVED,SETTLED'))
+    expect(tile).toHaveAttribute('aria-pressed', 'false')
   })
 
   it('searches once typing stops, not on every keystroke', async () => {

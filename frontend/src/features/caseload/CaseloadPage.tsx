@@ -4,7 +4,6 @@ import {
   Center,
   Group,
   Loader,
-  MultiSelect,
   Pagination,
   SegmentedControl,
   Select,
@@ -16,10 +15,10 @@ import {
 import { useDebouncedCallback, useInterval } from '@mantine/hooks'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { claimStatusLabel, claimTypeLabel, type ClaimStatus, type ClaimType } from '../../shared/labels'
-import { readView, useCaseload, writeView, type CaseloadView } from './api'
+import { claimTypeLabel, type ClaimStatus, type ClaimType } from '../../shared/labels'
+import { ACTIVE_STATUSES, readView, useCaseload, writeView, type CaseloadView } from './api'
 import { ClaimsTable } from './ClaimsTable'
-import { WorkloadStrip } from './WorkloadStrip'
+import { WorkloadTiles } from './WorkloadTiles'
 
 /** The adjuster's caseload (design.md section 3). Filters, sort and page live in the URL. */
 export function CaseloadPage() {
@@ -55,7 +54,13 @@ export function CaseloadPage() {
         </Group>
       </Group>
 
-      <WorkloadStrip assignedTo={view.assignedTo} />
+      <WorkloadTiles
+        assignedTo={view.assignedTo}
+        selectedStage={view.statuses.length === 1 ? view.statuses[0] : null}
+        onSelectStage={(stage: ClaimStatus | null) =>
+          setView({ ...view, statuses: stage ? [stage] : ACTIVE_STATUSES, page: 1 })
+        }
+      />
 
       <Group align="flex-end">
         <SegmentedControl
@@ -65,15 +70,6 @@ export function CaseloadPage() {
             { value: 'me', label: 'Mine' },
             { value: 'all', label: 'All' },
           ]}
-        />
-        <MultiSelect
-          label="Stage"
-          placeholder="Every stage"
-          data={Object.entries(claimStatusLabel).map(([value, label]) => ({ value, label }))}
-          value={view.statuses}
-          onChange={(values) => setView({ ...view, statuses: values as ClaimStatus[], page: 1 })}
-          clearable
-          w={320}
         />
         <Select
           label="Type"

@@ -12,7 +12,7 @@ A workbench for claims adjusters: manage a caseload, review a motor claim, check
 |---|---|---|
 | Claim review and decision | Full | Incident, policy, coverage warnings, repair estimates and exposure on one page. Stage changes follow server-enforced rules, and a blocked stage says why. Structured assessments set the reserve. Settlement suggests the payment. Conflicting edits are detected and explained |
 | Repairer messaging | Full | Messages are delivered in the background with retries, and a Failed message can be retried. Repairer replies, optionally with a revised estimate, arrive through an integration endpoint; a "Simulate repairer reply" button stands in for the repairer's system |
-| Caseload and workload | Basic | My claims or everyone's, filtered by stage, type and search, sorted by age, outstanding, potential or incident date. Counts per stage and totals per currency |
+| Caseload and workload | Basic | My claims or everyone's, filtered by stage, type and search, sorted by age, outstanding, potential or incident date. A clickable tile per stage with its count, and money tiles per currency |
 | Documents | Basic | Upload (PDF, JPEG or PNG, up to 10 MB), list, download and delete, stored on local disk |
 
 Motor claims only: property claims exist in the data but have no screens of their own ([ADR 0001](docs/adr/0001-scope-and-depth.md)).
@@ -50,7 +50,7 @@ DB_PORT=5440 ./mvnw spring-boot:run
 
 Choose **Ananya Rao** in "Working as" (top right). On fresh sample data:
 
-1. **Caseload.** Ananya's active claims, longest-waiting first, under the workload strip. Open **MC-2026-0012** (Rohan Iyer).
+1. **Caseload.** Ananya's active claims, longest-waiting first, under the stage and money tiles. Open **MC-2026-0012** (Rohan Iyer).
 2. **Incident and coverage.** Rear-ended by a bus; a comprehensive policy with a ₹5,00,000 limit and ₹5,000 excess. The warnings show "Latest estimate exceeds the reserve by ₹15,000" and "Excess applies: ₹5,000". Exposure is ₹70,000 outstanding and ₹4,95,000 potential.
 3. **Repair estimates.** Two from Sharma Auto Works, ₹62,000 and then ₹85,000. **Approve** is disabled until an assessment accepts liability, and says so.
 4. **Assessment.** Record one: Accept, approved repair cost ₹85,000, new reserve ₹80,000 with a reason, and acknowledge the estimate warning. The reserve and exposure update.
@@ -62,7 +62,7 @@ Also worth trying:
 - **A failing repairer:** MC-2026-0014's message to Speedline Motors has failed. Retry it and watch the attempts climb until it fails again, after about 40 seconds.
 - **A revised estimate before a decision:** on an Under review claim, a simulated reply with a higher estimate raises the "exceeds the reserve" warning at once.
 - **Documents:** attach a PDF to a claim, download it again, and delete it.
-- **Caseload:** switch to All, filter by stage, search for "iyer", and sort by Outstanding. The URL keeps the view, so Back and bookmarks work.
+- **Caseload:** use the side menu's views (All claims, Awaiting info, Ready to settle), click a stage tile to filter to that stage and again to clear it, search for "iyer", and sort by Outstanding. The URL keeps the view, so Back and bookmarks work.
 
 ## Tests
 

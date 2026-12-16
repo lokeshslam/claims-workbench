@@ -1021,6 +1021,22 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 - **Deviations from the plan:** none.
 - **Why (my reasoning):** _…_
 
+### 67. Stage tiles and money tiles
+- **Asked:** commit Task 1 and start Task 2.
+- **AI did:**
+  - Replaced the old strip test with 2 tile tests, which failed because no stage tile buttons existed yet:
+    - the tiles show each stage's count, and the money tiles show each currency on its own line
+    - clicking a stage tile filters the list and marks the tile as pressed, and clicking it again goes back to every active stage
+  - **Stage tiles:** seven, in lifecycle order, with Declined and Closed greyed and dashed. Each is a real button, announced as, for example, "Awaiting info, 3 claims", and shows whether it's pressed.
+  - **Money tiles:** Outstanding and Potential, with INR large and every other currency on its own smaller line, never added together.
+  - **Removed:** the Stage dropdown and the old strip. The README's wording now refers to the tiles and the side menu's views.
+  - Stopped the mockup server; its files stay in the session's scratch folder, outside the repository.
+- **Result:** both passed on the first run. Frontend 63 tests, as the plan predicted; build clean, lint with 0 warnings. Backend unchanged at 147.
+- **Deviations from the plan:** none.
+- **My browser check** (the plan's Task 2 Step 6, including stopping the backend to see the red bar): _…_
+- **Time spent on slice 10:** _…_
+- **Why (my reasoning):** _…_
+
 ---
 
 ## Reflection: AI's effect on pace and quality (to write at the end)
