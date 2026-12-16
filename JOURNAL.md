@@ -878,6 +878,30 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 - **Time spent on slice 8:** _…_
 - **Why (my reasoning):** _…_
 
+### 62. Slice 9 plan
+- **Asked:** commit Task 2 and write the slice 9 plan.
+- **AI read before planning:**
+  - the roadmap's slice 9 section ("Done when a fresh clone runs by following the README")
+  - the current README
+  - design.md sections 8 and 9
+  - the ADR index
+  - the seed data for the demo claims
+- **AI found two things to fix or guard against:**
+  - **The README's Node requirement is wrong:** "Node.js 20 or later", but Vite 8 needs 20.19+ or 22.12+.
+  - **A clean-clone hazard:** Docker Compose names the project after its folder, and `compose.yaml` sets no name. A clone in a folder also called `claims-workbench` would take over the running database container and its data. The plan clones into a differently named folder, on database port 5441.
+- **AI proposed:** 2 tasks and 7 decisions.
+  - **Task 1, documentation:** README sections for what it does, a demo walkthrough, decisions, known gaps and next steps; design.md updates; a fact index for the Reflection.
+  - **Task 2, verification:** a clean-clone run-through that follows the README literally and checks every number in the walkthrough against fresh data.
+  - **Decisions include:**
+    - the walkthrough following the brief's own flow
+    - no new ADRs (decisions made while building are listed in the README instead)
+    - two known gaps added: the over-limit reserve, and what is checked by hand
+    - the order of the next steps
+    - an AI-labelled fact index under the Reflection prompts, with the reflection itself left to me
+- **Estimate:** 30 min (the roadmap had 15). The roadmap total is now about 6 h 35 min.
+- **I decided:** started Task 1 without changing any of the 7 decisions.
+- **Why (my reasoning):** _…_
+
 ---
 
 ## Reflection: AI's effect on pace and quality (to write at the end)
