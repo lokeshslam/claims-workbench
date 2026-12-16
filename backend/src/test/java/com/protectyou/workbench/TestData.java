@@ -42,12 +42,12 @@ public class TestData {
 		return jdbc.queryForObject("""
 				insert into claim (number, type, status, market, currency, policy_id, assigned_adjuster_id, repairer_id,
 				                   claimant_name, incident_date, incident_location, loss_type, incident_description,
-				                   reported_at, reserve_amount, paid_amount)
+				                   reported_at, reserve_amount, paid_amount, updated_by)
 				values (?, 'MOTOR', ?, 'IN_NORTH', ?, ?, ?, ?, 'Test Claimant', ?::date, 'Test Road', ?, 'Test incident',
-				        now(), ?::numeric, ?::numeric)
+				        now(), ?::numeric, ?::numeric, ?)
 				returning id""", Long.class,
 				"MC-TEST-" + n, spec.status, spec.currency, policyId, spec.adjusterId, spec.repairerId,
-				spec.incidentDate, spec.lossType, spec.reserve, spec.paid);
+				spec.incidentDate, spec.lossType, spec.reserve, spec.paid, spec.updatedBy);
 	}
 
 	public void estimate(long claimId, long repairerId, String amount, String receivedAt) {
@@ -85,9 +85,15 @@ public class TestData {
 		private String policyEnd = "2027-03-31";
 		private String limit = "500000.00";
 		private String excess = "5000.00";
+		private Long updatedBy;
 
 		private ClaimSpec(long adjusterId) {
 			this.adjusterId = adjusterId;
+		}
+
+		public ClaimSpec updatedBy(long adjusterId) {
+			updatedBy = adjusterId;
+			return this;
 		}
 
 		public ClaimSpec repairer(long id) {

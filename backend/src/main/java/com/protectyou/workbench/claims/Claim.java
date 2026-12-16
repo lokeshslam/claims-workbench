@@ -93,6 +93,22 @@ public class Claim {
 		return new Money(paidAmount, currency);
 	}
 
+	/** Records a stage change. The caller has already checked it against ClaimLifecycle. */
+	void moveTo(ClaimStatus to, long adjusterId, Instant at) {
+		status = to;
+		updatedBy = adjusterId;
+		updatedAt = at;
+	}
+
+	/** Releases the unpaid part of the reserve (Declined, Closed), so outstanding becomes zero. */
+	void releaseReserve() {
+		reserveAmount = paidAmount;
+	}
+
+	void addPayment(Money amount) {
+		paidAmount = paid().plus(amount).amount();
+	}
+
 	public Long getId() {
 		return id;
 	}
@@ -163,5 +179,13 @@ public class Claim {
 
 	public long getVersion() {
 		return version;
+	}
+
+	public Long getUpdatedBy() {
+		return updatedBy;
+	}
+
+	public Instant getUpdatedAt() {
+		return updatedAt;
 	}
 }

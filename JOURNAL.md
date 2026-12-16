@@ -399,6 +399,36 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 - **Result:** backend 63 tests, frontend 25 tests, build clean. All 25 sample claims still load through the refactored code.
 - **Deviations from the plan:** none.
 
+### 38. Stage change endpoint
+- **Asked:** commit Task 1 and start Task 2.
+- **AI did:**
+  - Wrote 13 API tests first; all 13 failed because there was no endpoint.
+  - Then built `POST /api/v1/claims/{id}/transitions`. One transaction:
+    1. check the version
+    2. check the stage rules from the shared evaluator
+    3. check the reason
+    4. record the payment (Settle)
+    5. release the reserve (Decline, Close)
+    6. write history
+    7. flush, so Hibernate's own version check catches a save racing ours
+  - All 13 passed on the first run:
+    - success with history
+    - stale version (409 with who and when)
+    - the same change sent twice (409)
+    - not a next stage
+    - no assessment
+    - no reason to decline or reopen
+    - decline releasing the reserve
+    - settle with payment
+    - overpayment
+    - payment missing
+    - close releasing the rest of the reserve
+    - invalid fields
+  - Contract updated; backend at 76 tests.
+- **AI mis-prediction:** the plan said the tests would first fail with 405 (method not allowed). They failed with 404, because Spring answers 404 for a POST to a path with no handler at all. Harmless: they still failed for the right reason, a missing endpoint.
+- **Not tested, as the plan stated:** the split-second race between the version check and the database write. It's handled (JPA's version check maps to the same 409), but the timing can't be reproduced reliably in a test.
+- **Deviations from the plan:** none apart from the mis-prediction above.
+
 ---
 
 ## Reflection: AI's effect on pace and quality (to write at the end)

@@ -105,6 +105,52 @@
         },
         "tags" : [ "claim-controller" ]
       }
+    },
+    "/api/v1/claims/{claimId}/transitions" : {
+      "post" : {
+        "operationId" : "moveClaim",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "claimId",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "description" : "The adjuster making the request (ADR 0008)",
+          "in" : "header",
+          "name" : "X-Adjuster-Id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TransitionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ClaimDetailResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "claim-controller" ]
+      }
     }
   },
   "components" : {
@@ -294,6 +340,22 @@
         },
         "required" : [ "latestEstimate", "outstanding", "paid", "payable", "potential", "reserve" ]
       },
+      "PaymentRequest" : {
+        "type" : "object",
+        "properties" : {
+          "amount" : {
+            "type" : "string",
+            "minLength" : 1,
+            "pattern" : "\\d{1,12}(\\.\\d{1,2})?"
+          },
+          "payee" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "amount", "payee" ]
+      },
       "PolicyResponse" : {
         "type" : "object",
         "properties" : {
@@ -366,6 +428,32 @@
           }
         },
         "required" : [ "allowed", "blockedReason", "to" ]
+      },
+      "TransitionRequest" : {
+        "type" : "object",
+        "properties" : {
+          "payment" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/PaymentRequest"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "reason" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 1000,
+            "minLength" : 0
+          },
+          "to" : {
+            "type" : "string",
+            "enum" : [ "OPEN", "UNDER_REVIEW", "AWAITING_INFO", "APPROVED", "DECLINED", "SETTLED", "CLOSED" ]
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "payment", "reason", "to", "version" ]
       },
       "WarningResponse" : {
         "type" : "object",

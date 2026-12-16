@@ -1,5 +1,6 @@
 package com.protectyou.workbench.assessments;
 
+import java.time.Instant;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
@@ -12,9 +13,11 @@ import com.protectyou.workbench.shared.Money;
 public class AssessmentService {
 
 	private final AssessmentRepository assessments;
+	private final PaymentRepository payments;
 
-	AssessmentService(AssessmentRepository assessments) {
+	AssessmentService(AssessmentRepository assessments, PaymentRepository payments) {
 		this.assessments = assessments;
+		this.payments = payments;
 	}
 
 	/** True when the current assessment accepts liability in full or in part. */
@@ -32,5 +35,11 @@ public class AssessmentService {
 				.filter(assessment -> assessment.getLiability() != Liability.DECLINE)
 				.map(assessment -> Payable.of(new Money(assessment.getApprovedAmount(), excess.currency()),
 						assessment.getLiabilityPercent(), excess, outstanding));
+	}
+
+	/** Records a settlement payment. Runs inside the caller's transaction, with the stage change. */
+	@Transactional
+	public void recordPayment(long claimId, Money amount, String payee, long adjusterId, Instant at) {
+		payments.save(new Payment(claimId, amount.amount(), payee, at, adjusterId));
 	}
 }
