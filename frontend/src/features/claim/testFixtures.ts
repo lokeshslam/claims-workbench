@@ -1,4 +1,4 @@
-import type { Assessment, ClaimDetail, Estimate, Message, StatusChange } from './api'
+import type { Assessment, ClaimDetail, ClaimDocument, Estimate, Message, StatusChange } from './api'
 
 const inr = (amount: string) => ({ amount, currency: 'INR' })
 
@@ -120,5 +120,17 @@ export const demoMessages: Message[] = [
     repairer: { id: 1, name: 'Sharma Auto Works', city: 'New Delhi' },
     createdAt: '2026-12-09T08:55:00Z',
     deliveredAt: null,
+  },
+]
+
+export const demoDocuments: ClaimDocument[] = [
+  {
+    id: 7,
+    fileName: 'rear-damage.jpg',
+    contentType: 'image/jpeg',
+    sizeBytes: 2_516_582,
+    category: 'PHOTO',
+    uploadedBy: { id: 1, name: 'Ananya Rao' },
+    uploadedAt: '2026-12-05T05:00:00Z',
   },
 ]

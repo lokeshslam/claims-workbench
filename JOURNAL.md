@@ -860,6 +860,24 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 - **Deviations from the plan:** the contract fallback was needed, and the backend half of Task 2's real-app check was done now.
 - **Why (my reasoning):** _…_
 
+### 61. Documents panel
+- **Asked:** commit Task 1 and start Task 2.
+- **AI did:**
+  - Wrote 6 tests first: 5 for the panel and 1 for the file-size format. They failed because the panel and the format didn't exist yet.
+  - Then the Documents panel, right after Repair estimates. Each document shows its name, category badge, size, who uploaded it and when.
+    - **Download** fetches the file with the adjuster header and saves it under its original name.
+    - **Delete** asks for confirmation first.
+    - **Uploading:** you pick a file (the picker offers only PDF, JPEG and PNG) and a category, then press Upload, which stays disabled until both are chosen and while an upload runs. A refused upload shows the server's reason, for example "Only PDF, JPEG and PNG files can be uploaded".
+  - **Client helpers:** `sendForm`, `getBlob` and `sendDelete` in the fetch client. The roadmap's shared names are updated.
+  - **Page tests:** the tests that render the whole claim page now each answer the new documents request with an empty list.
+- **A test hit the test-environment mismatch again, the other way round:** the download test's fake server built its reply from the test environment's `Blob`, which Node's `Response` can't read. It now replies with plain text. This was the test's fault, not the app's.
+- **Result:** frontend 59 tests, as the plan predicted; build clean, lint with 0 warnings. Backend 147.
+- **Checked against the real app:** done in Task 1 (entry 60) through the same frontend proxy the panel uses: upload, byte-identical download, Spring's own 10 MB limit, the wrong-type refusal, and delete.
+- **Deviations from the plan:** the download test's reply body.
+- **My browser check (attach a PDF to MC-2026-0012, download it, delete it; Upload disabled while busy):** _…_
+- **Time spent on slice 8:** _…_
+- **Why (my reasoning):** _…_
+
 ---
 
 ## Reflection: AI's effect on pace and quality (to write at the end)

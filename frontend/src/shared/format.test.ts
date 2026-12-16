@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { formatDate, formatMoney } from './format'
+import { formatDate, formatFileSize, formatMoney } from './format'
+
+describe('formatFileSize', () => {
+  it('uses the largest unit that keeps the number readable', () => {
+    expect(formatFileSize(820)).toBe('820 B')
+    expect(formatFileSize(34_816)).toBe('34 KB')
+    expect(formatFileSize(2_516_582)).toBe('2.4 MB')
+  })
+})
 
 describe('formatMoney', () => {
   it('groups rupees the Indian way', () => {

@@ -17,6 +17,7 @@ function serve(claim: ClaimDetail = demoClaim) {
     http.get('/api/v1/claims/12/estimates', () => HttpResponse.json([])),
     http.get('/api/v1/claims/12/history', () => HttpResponse.json([])),
     http.get('/api/v1/claims/12/assessments', () => HttpResponse.json([])),
+    http.get('/api/v1/claims/12/documents', () => HttpResponse.json([])),
     http.get('/api/v1/claims/12/messages', () => HttpResponse.json([])),
   )
 }

@@ -172,6 +172,7 @@ describe('CaseloadPage', () => {
       http.get('/api/v1/claims/12/estimates', () => HttpResponse.json(demoEstimates)),
       http.get('/api/v1/claims/12/history', () => HttpResponse.json(demoHistory)),
       http.get('/api/v1/claims/12/assessments', () => HttpResponse.json(demoAssessments)),
+      http.get('/api/v1/claims/12/documents', () => HttpResponse.json([])),
       http.get('/api/v1/claims/12/messages', () => HttpResponse.json([])),
     )
     renderWithProviders(

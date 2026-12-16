@@ -4,6 +4,7 @@ import { ApiError } from '../../api/client'
 import { AssessmentsPanel } from './AssessmentsPanel'
 import { ClaimHeader } from './ClaimHeader'
 import { IncidentPanel, MoneyPanel, PolicyPanel } from './DetailPanels'
+import { DocumentsPanel } from './DocumentsPanel'
 import { EstimatesPanel } from './EstimatesPanel'
 import { HistoryPanel } from './HistoryPanel'
 import { MessagesPanel } from './MessagesPanel'
@@ -51,6 +52,7 @@ export function ClaimPage() {
             <IncidentPanel claim={data} />
             <PolicyPanel claim={data} />
             <EstimatesPanel claimId={data.id} />
+            <DocumentsPanel claimId={data.id} />
             <AssessmentsPanel claim={data} />
             <MessagesPanel claim={data} />
             <HistoryPanel claimId={data.id} />

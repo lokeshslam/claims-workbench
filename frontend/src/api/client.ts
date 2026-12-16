@@ -63,3 +63,23 @@ async function readProblem(response: Response): Promise<ProblemDetail | undefine
     return undefined
   }
 }
+
+/** POST a multipart form (file uploads). No Content-Type here: the browser sets it, with the part boundary. */
+export async function sendForm<T>(path: string, form: FormData): Promise<T> {
+  const response = await fetch(new URL(path, window.location.origin), { method: 'POST', headers: requestHeaders(), body: form })
+  if (!response.ok) throw new ApiError(response.status, await readProblem(response))
+  return (await response.json()) as T
+}
+
+/** GET a file. Accepts any type, since the server answers with the file's own content type. */
+export async function getBlob(path: string): Promise<Blob> {
+  const response = await fetch(new URL(path, window.location.origin), { headers: { ...requestHeaders(), Accept: '*/*' } })
+  if (!response.ok) throw new ApiError(response.status, await readProblem(response))
+  return response.blob()
+}
+
+/** DELETE a resource. The server answers 204 with no body. */
+export async function sendDelete(path: string): Promise<void> {
+  const response = await fetch(new URL(path, window.location.origin), { method: 'DELETE', headers: requestHeaders() })
+  if (!response.ok) throw new ApiError(response.status, await readProblem(response))
+}

@@ -140,6 +140,7 @@ describe('Simulate repairer reply', () => {
       http.get('/api/v1/claims/12/estimates', () => HttpResponse.json(estimates)),
       http.get('/api/v1/claims/12/history', () => HttpResponse.json([])),
       http.get('/api/v1/claims/12/assessments', () => HttpResponse.json([])),
+      http.get('/api/v1/claims/12/documents', () => HttpResponse.json([])),
       http.get('/api/v1/claims/12/messages', () => HttpResponse.json([])),
       http.post('/api/v1/integrations/repairers/1/messages', async ({ request }) => {
         reply = await request.json()

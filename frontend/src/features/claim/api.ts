@@ -1,6 +1,7 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { getJson, sendJson } from '../../api/client'
+import { getBlob, getJson, sendDelete, sendForm, sendJson } from '../../api/client'
 import type { components } from '../../api/schema'
+import type { DocumentCategory } from '../../shared/labels'
 
 export type ClaimDetail = components['schemas']['ClaimDetailResponse']
 export type Estimate = components['schemas']['EstimateResponse']
@@ -130,4 +131,43 @@ export function useSimulateReply(claimId: number, repairerId: number) {
       void queryClient.invalidateQueries({ queryKey: ['workload'] })
     },
   })
+}
+
+export type ClaimDocument = components['schemas']['DocumentResponse']
+
+export function useDocuments(claimId: number) {
+  return useQuery({
+    queryKey: ['claim', claimId, 'documents'],
+    queryFn: ({ signal }) => getJson<ClaimDocument[]>(`/api/v1/claims/${claimId}/documents`, signal),
+  })
+}
+
+export function useUploadDocument(claimId: number) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ file, category }: { file: File; category: DocumentCategory }) => {
+      const form = new FormData()
+      form.append('file', file)
+      form.append('category', category)
+      return sendForm<ClaimDocument>(`/api/v1/claims/${claimId}/documents`, form)
+    },
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['claim', claimId, 'documents'] }),
+  })
+}
+
+export function useDeleteDocument(claimId: number) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (documentId: number) => sendDelete(`/api/v1/documents/${documentId}`),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['claim', claimId, 'documents'] }),
+  })
+}
+
+/** Downloads through fetch, so the adjuster header goes with it (a plain link can't send headers). */
+export async function downloadDocument(doc: ClaimDocument): Promise<void> {
+  const blob = await getBlob(`/api/v1/documents/${doc.id}/content`)
+  const url = URL.createObjectURL(blob)
+  const link = Object.assign(document.createElement('a'), { href: url, download: doc.fileName })
+  link.click()
+  URL.revokeObjectURL(url)
 }

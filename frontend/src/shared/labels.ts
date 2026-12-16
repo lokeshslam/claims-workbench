@@ -69,3 +69,12 @@ export function stageActionLabel(from: ClaimStatus, to: ClaimStatus): string {
 export type Liability = Schemas['AssessmentResponse']['liability']
 
 export const liabilityLabel: Record<Liability, string> = { ACCEPT: 'Accept', PARTIAL: 'Partial', DECLINE: 'Decline' }
+
+export type DocumentCategory = Schemas['DocumentResponse']['category']
+
+export const documentCategoryLabel: Record<DocumentCategory, string> = {
+  PHOTO: 'Photo',
+  ESTIMATE: 'Repair estimate',
+  POLICE_REPORT: 'Police report',
+  OTHER: 'Other',
+}
