@@ -320,6 +320,27 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 - **Why (my reasoning):** _…_
 - **Hibernate check:** the new entities passed Hibernate's schema validation against the real database on the first try, including the `char(3)` currency mapping the plan flagged as a risk.
 
+### 34. Frontend routing, formatting and labels
+- **Asked:** start Task 6.
+- **AI did:**
+  - Wrote 10 tests first (formatting, stage action labels, retry policy). They failed because the modules didn't exist, then all passed on the first run of the implementation.
+  - Formatting uses `en-IN`:
+    - ₹1,20,000 and ₹1,25,00,000
+    - paise only when there are some
+    - other currencies keep their code (SGD 4,200)
+    - dates as 02 Dec 2026, read as UTC so the day never shifts
+  - Label maps are typed from the generated contract types, so a new stage added in the backend fails the frontend type check until it gets a label.
+  - Query client that never retries a 4xx error.
+  - React Router with a placeholder home page linking to the demo claim.
+  - Frontend at 19 tests; build and lint clean.
+- **AI planning gap, no harm done:** the plan said React Router 8. npm installed 7.18, because version 8 needs Node 22.22 or later and this machine runs Node 20.20. The planned code works the same on version 7.
+- **Pattern worth noting:** this is the third time the AI looked up a package's newest version without checking whether it would work here:
+  - MSW: harmless.
+  - openapi-typescript: blocked Task 4.
+  - React Router: harmless.
+
+  Checking engine and peer requirements when planning would have caught the openapi-typescript clash before building.
+
 ---
 
 ## Reflection: AI's effect on pace and quality (to write at the end)

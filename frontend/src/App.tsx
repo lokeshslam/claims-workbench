@@ -1,4 +1,6 @@
-import { AppShell, Group, Text, Title } from '@mantine/core'
+import { Anchor, AppShell, Group, Title } from '@mantine/core'
+import { Link, Route, Routes } from 'react-router'
+import { CaseloadPlaceholder } from './features/caseload/CaseloadPlaceholder'
 import { AdjusterPicker } from './shared/AdjusterPicker'
 import { BackendStatus } from './shared/BackendStatus'
 
@@ -7,7 +9,9 @@ export default function App() {
     <AppShell header={{ height: 56 }} padding="md">
       <AppShell.Header>
         <Group h="100%" px="md" justify="space-between">
-          <Title order={3}>Claims Workbench</Title>
+          <Anchor component={Link} to="/" underline="never" c="inherit">
+            <Title order={3}>Claims Workbench</Title>
+          </Anchor>
           <Group gap="lg">
             <AdjusterPicker />
             <BackendStatus />
@@ -15,7 +19,9 @@ export default function App() {
         </Group>
       </AppShell.Header>
       <AppShell.Main>
-        <Text c="dimmed">Caseload and claim screens arrive in later slices.</Text>
+        <Routes>
+          <Route path="/" element={<CaseloadPlaceholder />} />
+        </Routes>
       </AppShell.Main>
     </AppShell>
   )
