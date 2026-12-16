@@ -35,12 +35,15 @@ export function readView(params: URLSearchParams): CaseloadView {
 }
 
 /** Only values that differ from the defaults go into the URL, so the default view is plain /claims. */
+/** Whether two stage lists hold the same stages, in any order. */
+export function sameStages(a: ClaimStatus[], b: ClaimStatus[]): boolean {
+  return a.length === b.length && a.every((stage) => b.includes(stage))
+}
+
 export function writeView(view: CaseloadView): URLSearchParams {
   const params = new URLSearchParams()
   if (view.assignedTo !== 'me') params.set('assignedTo', view.assignedTo)
-  const defaultStatuses =
-    view.statuses.length === ACTIVE_STATUSES.length && ACTIVE_STATUSES.every((s) => view.statuses.includes(s))
-  if (!defaultStatuses) params.set('status', view.statuses.join(','))
+  if (!sameStages(view.statuses, ACTIVE_STATUSES)) params.set('status', view.statuses.join(','))
   if (view.type) params.set('type', view.type)
   if (view.q) params.set('q', view.q)
   if (view.sort !== DEFAULT_SORT) params.set('sort', view.sort)

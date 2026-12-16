@@ -1006,6 +1006,21 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 - **I decided:** started Task 1 with the plan as written.
 - **Why (my reasoning):** _…_
 
+### 66. Name, side menu and backend-down banner
+- **Asked:** commit the plan and start Task 1.
+- **AI did:**
+  - Wrote 6 tests first:
+    - 3 for the menu: each link's address; the right item highlighted even with a search, sort and page in the URL; nothing highlighted on a claim page
+    - 3 for the banner: nothing while the backend is up; a warning when it reports itself down; a warning when it can't be reached
+  - Removed the old badge's 3 tests. The new ones failed because the menu and banner didn't exist yet.
+  - **The app's name** is "ProtectYou", in the header and the browser tab title.
+  - **The left menu** lists My caseload, All claims, Awaiting info and Ready to settle. It folds behind a menu button on narrow screens, and closes after a choice there.
+  - **The "Backend UP" badge is gone.** A red "Can't reach the server" bar now appears above the page only while the health check fails.
+  - **A small tidy-up:** the "same stages in any order" comparison the URL code already used is now one shared function, also used by the menu.
+- **Result:** all new tests passed on the first run. Frontend 62 tests, as the plan predicted; build clean, lint with 0 warnings. The running app serves the new title, and the health check still answers through it.
+- **Deviations from the plan:** none.
+- **Why (my reasoning):** _…_
+
 ---
 
 ## Reflection: AI's effect on pace and quality (to write at the end)
