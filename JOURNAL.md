@@ -481,6 +481,20 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 - **I decided:** started Task 1 without changing any of the 7 decisions.
 - **Why (my reasoning):** _…_
 
+### 42. Assessment rules
+- **Asked:** commit the plan and start Task 1.
+- **AI did:**
+  - Wrote 10 unit tests first; they failed to compile.
+  - Then wrote the pure `AssessmentRules` (assessments module), which checks a submitted assessment in this order:
+    1. liability % (Partial 1–99; Accept and Decline must not send one)
+    2. Decline approves ₹0
+    3. new reserve not below the amount already paid
+    4. a changed reserve needs a reason
+    5. every Warning acknowledged, with the missing ones listed for the UI
+  - Let `RuleViolationException` carry extra details, and gave `ValidationFailedException` a `field()` for tests.
+  - The 10 new tests passed in 0.05 s. The 13 stage-change tests still pass, confirming the exception change broke nothing.
+- **Deviations from the plan:** none.
+
 ---
 
 ## Reflection: AI's effect on pace and quality (to write at the end)

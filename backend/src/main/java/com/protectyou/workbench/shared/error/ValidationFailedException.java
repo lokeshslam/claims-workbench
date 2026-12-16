@@ -17,6 +17,11 @@ public final class ValidationFailedException extends ApiException {
 		this.fieldMessage = fieldMessage;
 	}
 
+	/** The invalid field, for example "payment.amount". */
+	public String field() {
+		return field;
+	}
+
 	@Override
 	public HttpStatus status() {
 		return HttpStatus.BAD_REQUEST;
