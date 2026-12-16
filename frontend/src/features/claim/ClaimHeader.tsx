@@ -1,13 +1,14 @@
 import { Badge, Button, Card, Group, Stack, Text, Title } from '@mantine/core'
+import { useState } from 'react'
 import { formatDateTime } from '../../shared/format'
 import { claimStatusLabel, claimTypeLabel, marketLabel, stageActionLabel } from '../../shared/labels'
+import type { ClaimStatus } from '../../shared/labels'
 import type { ClaimDetail } from './api'
+import { StageDialog } from './StageDialog'
 
-/**
- * Claim identity and the stages it can move to. Blocked moves are disabled, with their reason as visible text.
- * The buttons start doing something in slice 4.
- */
+/** Claim identity and the stages it can move to. Blocked moves are disabled, with their reason as visible text. */
 export function ClaimHeader({ claim }: { claim: ClaimDetail }) {
+  const [target, setTarget] = useState<ClaimStatus | null>(null)
   const blocked = claim.nextStages.filter((stage) => !stage.allowed)
 
   return (
@@ -30,6 +31,7 @@ export function ClaimHeader({ claim }: { claim: ClaimDetail }) {
               disabled={!stage.allowed}
               variant={stage.to === 'DECLINED' ? 'outline' : 'filled'}
               color={stage.to === 'DECLINED' ? 'red' : undefined}
+              onClick={() => setTarget(stage.to)}
             >
               {stageActionLabel(claim.status, stage.to)}
             </Button>
@@ -41,6 +43,7 @@ export function ClaimHeader({ claim }: { claim: ClaimDetail }) {
           {stageActionLabel(claim.status, stage.to)}: {stage.blockedReason}
         </Text>
       ))}
+      {target && <StageDialog claim={claim} target={target} onClose={() => setTarget(null)} />}
     </Card>
   )
 }

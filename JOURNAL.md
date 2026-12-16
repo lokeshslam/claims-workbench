@@ -443,6 +443,25 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 - **Result:** backend 78 tests, frontend 26 tests, build and lint clean.
 - **Deviations from the plan:** the strengthened not-found test.
 
+### 40. Stage dialog with conflict handling
+- **Asked:** commit Task 3 and start Task 4.
+- **AI did:**
+  - Wrote 5 tests first (`sendJson` and four dialog scenarios); all 5 failed.
+  - Then built:
+    - `sendJson`.
+    - A shared claim query that the dialog uses to reload.
+    - A mutation that writes the returned claim straight into the page and refreshes history.
+    - The stage dialog. It captures the claim version when it opens (plan decision 4), requires a reason for Decline and Reopen, and pre-fills the payment and payee for Settle. A 409 appears inside the dialog with "Reload claim", and the typed reason stays through both the 409 and the reload. A 422 shows the server's reason.
+  - All 31 frontend tests passed on the first run; build and lint clean.
+- **Checked against the real backend** (fresh sample data, through the frontend's proxy):
+  - **Claim 13:** Vikram moved it to Awaiting info. Ananya's Decline with the old version got 409 "changed by Vikram Mehta at …". Retrying with the new version got 422 "A claim that is awaiting info can't move to declined", so the server re-checks the rules against the new state.
+  - **Claim 15** (50% liability): suggested payment ₹35,000 (₹80,000 × 50% − ₹5,000 excess). Settling it left outstanding at ₹0.
+  - History lists each change with who made it.
+  - Claims 2 and 4 were left untouched for my browser check.
+- **Browser check (mine, two windows):** _…_
+- **Deviations from the plan:** none. The scripted check on claims 13 and 15 is an extra.
+- **Time spent on slice 4:** _…_
+
 ---
 
 ## Reflection: AI's effect on pace and quality (to write at the end)

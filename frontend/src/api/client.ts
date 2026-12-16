@@ -7,6 +7,8 @@ export interface ProblemDetail {
   status?: number
   detail?: string
   code?: string
+  /** Extra fields some errors carry, for example changedBy and changedAt on STALE_VERSION. */
+  [field: string]: unknown
 }
 
 export class ApiError extends Error {
@@ -26,6 +28,17 @@ export class ApiError extends Error {
 /** GET a JSON resource from the backend. Throws ApiError for any non-2xx response. */
 export async function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
   const response = await fetch(new URL(path, window.location.origin), { headers: requestHeaders(), signal })
+  if (!response.ok) throw new ApiError(response.status, await readProblem(response))
+  return (await response.json()) as T
+}
+
+/** Send a JSON body and read the JSON response. Throws ApiError for any non-2xx response. */
+export async function sendJson<T>(method: 'POST' | 'PUT', path: string, body: unknown): Promise<T> {
+  const response = await fetch(new URL(path, window.location.origin), {
+    method,
+    headers: { ...requestHeaders(), 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
   if (!response.ok) throw new ApiError(response.status, await readProblem(response))
   return (await response.json()) as T
 }
