@@ -241,6 +241,7 @@ All endpoints are under `/api/v1`. Every endpoint except `GET /adjusters` requir
 | `POST /claims/{id}/documents` | Multipart: `file`, `category`. PDF, JPEG or PNG, up to 10 MB |
 | `GET /documents/{id}/content` | Download |
 | `DELETE /documents/{id}` | Deletes the record and the file |
+| (all uploads) | The type is recognised from the file's first bytes, not its name; files are stored under generated names, so an uploaded name never becomes part of a path |
 
 ### Repairer messages
 
@@ -313,8 +314,9 @@ Loaded by a Flyway migration in a separate location that only the `local` profil
 | Document storage | Basic depth | Object storage, virus scanning, retention rules, upload deduplication |
 | Real repairer integration | No partner system exists | Partner API, signed inbound callbacks, delivery receipts |
 | Duplicate delivery after a timeout | A delivery that timed out may still have arrived, and the retry sends it again (at least once) | The repairer's system ignores a message id it has already received (the id goes with every delivery) |
+| Reserve above what the policy can pay | Seen on MC-2026-0010 (reserve at the full limit, ignoring the excess); left as is (JOURNAL.md entry 52) | A warning when the reserve exceeds the limit less excess and payments |
 | Currency conversion | Totals are per currency on purpose | Exchange-rate source and reporting in a base currency |
-| End-to-end tests | Time | Browser tests of the core workflow |
+| End-to-end tests | Time | Browser tests of the demo flow. Checked by hand today: the background sender's 2-second schedule, a browser's real file upload, and the flow itself |
 
 ## 9. Build order
 
@@ -331,3 +333,5 @@ Each slice is a working, committed step:
 9. README: decisions, gaps, next steps
 
 **Estimate:** 4–5 hours for everything, inside the 5-hour cap. If time runs short, cut from the bottom: documents first, then inbound replies. Whatever is cut moves to section 8 with the reason.
+
+**Outcome:** all nine slices were built and nothing was cut. Estimates were revised slice by slice in each plan ([roadmap](plans/2026-12-16-roadmap.md)); the actual time per slice is in [JOURNAL.md](../JOURNAL.md).

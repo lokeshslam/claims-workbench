@@ -563,6 +563,10 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 - **Result:** backend 97 tests. The contract didn't change, because `payable` was already nullable.
 - **Why (my reasoning):** _…_
 
+---
+
+## 2026-12-16: slice 6, caseload and workload
+
 ### 47. Slice 6 plan
 - **Asked:** commit the `payable` change and write the slice 6 plan.
 - **AI checked the unknowns before planning around them:**
@@ -672,6 +676,10 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 - **Deviations from the plan:** no database reset before the check, and the strip test is scoped to the strip.
 - **Time spent on slice 6:** _…_
 - **Why (my reasoning):** _…_
+
+---
+
+## 2026-12-16: slice 7, repairer messaging
 
 ### 53. Slice 7 plan
 - **Asked:** commit the back link and workload strip as one commit, skip the over-limit reserve warning, and write the slice 7 plan.
@@ -810,6 +818,10 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 - **Time spent on slice 7:** _…_
 - **Why (my reasoning):** _…_
 
+---
+
+## 2026-12-16: slice 8, documents
+
 ### 59. Slice 8 plan
 - **Asked:** commit Task 5 and write the slice 8 plan.
 - **AI read before planning:**
@@ -878,6 +890,10 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 - **Time spent on slice 8:** _…_
 - **Why (my reasoning):** _…_
 
+---
+
+## 2026-12-16: slice 9, README and wrap-up
+
 ### 62. Slice 9 plan
 - **Asked:** commit Task 2 and write the slice 9 plan.
 - **AI read before planning:**
@@ -902,11 +918,75 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 - **I decided:** started Task 1 without changing any of the 7 decisions.
 - **Why (my reasoning):** _…_
 
+### 63. README, design.md and journal wrap-up
+- **Asked:** commit the plan and start Task 1.
+- **AI did:**
+  - **Checked design.md's API table against the contract:** the same 17 endpoints on both sides, so no fixes were needed.
+  - **design.md:**
+    - a note on how uploads are handled (type from contents, generated names)
+    - two known-gap rows: the over-limit reserve (new), and end-to-end tests (now naming what is checked by hand)
+    - an "Outcome" line in the build order: all nine slices built, nothing cut
+  - **README, rewritten as planned:**
+    - a "What it does" table with the depth of each area
+    - the corrected Node requirement (20.19+ or 22.12+)
+    - where uploads are stored
+    - a six-step demo walkthrough with extras
+    - test counts, and what is checked only by hand
+    - decisions with links to every ADR, plus the five decided while building
+    - known gaps, and the next steps in order
+
+    All 19 files the README links to exist.
+  - **Journal:**
+    - Under three of the four Reflection prompts, a fact index of entry numbers, labelled as compiled by the AI. "What I would do differently" has none, and every `_…_` blank is left in place.
+    - Added the missing slice headings for slices 6–9, which had run on under slice 5.
+- **AI corrected its own index while compiling it:**
+  - It first listed entry 07 (assessments) as an override. The entry shows it was a choice among the AI's three options. The "overrode" list is now split: changes to AI proposals, choices among AI options, calls on AI observations, and the decision against cutting documents.
+  - It first claimed every task in slices 6–8 matched its predicted test count. Slice 6's frontend tasks didn't (entries 50 and 52), and the line now says so.
+- **Not yet checked:** the walkthrough's numbers for the assessment and the suggested payment (steps 4–5). Task 2 checks them against fresh data.
+- **Deviations from the plan:** the slice headings, and the split "overrode" list.
+- **Why (my reasoning):** _…_
+
 ---
 
 ## Reflection: AI's effect on pace and quality (to write at the end)
 
 - Where AI saved the most time: _…_
+  - _Compiled by the AI from the entries above:_
+    - **Plans with full code:** every slice plan was written with the code, the tests and the expected counts (entries 16, 20, 27, 36, 41, 47, 53, 59, 62).
+    - **New tests passing on the first run:** entries 34, 35, 38, 40, 45, 48, 50, 54, 56, 57, 58 and 60.
+    - **Test counts matching the plan's prediction:** every task in slices 7 and 8, and slice 6's backend tasks. Slice 6's frontend tasks ended with extra tests (entries 50 and 52).
+    - **Checks against the real app:** delivery and Retry (55), replies and revised estimates (56, 58), file uploads and Spring's own size limit (60).
 - Where AI was wrong, and how it was caught: _…_
+  - _Compiled by the AI from the entries above:_
+    - **Rules never discussed (15):** six rules added while writing the spec. Caught by your review; you kept all six.
+    - **Two picker elements (26):** the planned test found two elements for the picker's label. Caught by the failing test.
+    - **Generator needs TypeScript 5 (32):** `openapi-typescript` needs TypeScript 5. Caught when the install failed, and it blocked the task. Same entry: a `*/*` content type and an unstable `list` operation name, caught by reading the generated contract.
+    - **Newest versions without checking (34):** three times the AI planned with a package's newest version without checking it works here. Caught by npm installing an older version; the lesson was applied from entry 36 on.
+    - **The journal fell behind (28):** caught by you.
+    - **Wrong failure code predicted (38):** the plan said the tests would first fail with 405; they failed with 404. Caught by the test run.
+    - **A test that passed too early (39):** a not-found test passed before the endpoint existed. Caught by running the tests before writing code.
+    - **Age in the browser (47):** the first draft worked out a claim's age in the browser, against the design. Caught by the AI checking the draft against design.md.
+    - **Contract not regenerated (48):** the plan regenerated the contract one task too late. Caught by the contract test.
+    - **Lint warnings in planned code (50):** two, in the plan's own code. Caught by lint. Same entry: the plan assumed a back link that wasn't there, caught by reading the code.
+    - **A test assumption (52):** the strip test expected no "Declined" text anywhere on the page. Caught by the test run.
+    - **Task order and a type check (53):** a task-ordering problem and a TypeScript narrowing problem in the slice 7 plan. Caught by the AI's own review.
+    - **Retry and the sender's lookup (55):** after Retry, the sender's plain-SQL lookup couldn't see the change. Caught by a test.
+    - **Wrong role for the category select (59):** caught by checking the existing tests.
+    - **Contract fallback (60):** the upload contract needed the fallback. Caught by reading the contract.
+    - **Test-environment `Blob` (61):** the download test's reply used the test environment's `Blob`. Caught by the test run.
 - Where I overrode AI, and whether that was right in hindsight: _…_
+  - _Compiled by the AI from the entries above:_
+    - **Where you changed or rejected what the AI proposed:**
+      - **Scope (01):** your own requirement list and example flow instead of the AI's scope options.
+      - **Currency (04):** INR instead of the AI's default, plus Indian digit grouping.
+      - **The journal (28):** you caught it falling behind and set the rule of an entry per task.
+    - **Your choices among options the AI laid out:**
+      - **Assessments (07):** structured, without authority limits.
+      - **The contract generator (32):** run through `npx`.
+      - **Database connection (33):** Flyway connection retries.
+    - **Your calls on AI observations:**
+      - **Suggested payment (46):** only while Approved.
+      - **Back link (51):** added.
+      - **Over-limit reserve warning (52):** none.
+    - **Against the design's own cut rule (59):** documents were built instead of cut, despite the time estimate.
 - What I would do differently next time: _…_
