@@ -153,7 +153,7 @@ PostgreSQL 18 in Docker: schema via Flyway migrations
 - **Packages:** `com.protectyou.workbench.<module>`.
 - **Table ownership:** each module owns its tables. Other modules call its public service class, never its repositories.
 - **Coordination:** the claims module coordinates stage changes. It asks assessments for the current assessment and policies for the warnings.
-- **Adjusters (no real login):** the frontend sends `X-Adjuster-Id` with every request. A missing or unknown id gets 401 `UNKNOWN_ADJUSTER` ([ADR 0008](adr/0008-adjuster-picker.md)). Any adjuster can act on any claim; access control is a known gap.
+- **Adjusters (no real login):** the frontend sends `X-Adjuster-Id` with every request once an adjuster is chosen. Endpoints that act as an adjuster require it, and a missing or unknown id gets 401 `UNKNOWN_ADJUSTER` ([ADR 0008](adr/0008-adjuster-picker.md)). `GET /adjusters` does not, because the picker needs it before anyone is chosen. Any adjuster can act on any claim; access control is a known gap.
 
 ### Frontend
 
@@ -211,7 +211,7 @@ Design choices:
 
 ## 5. API
 
-All endpoints are under `/api/v1`, and every request carries `X-Adjuster-Id`. The contract is generated from the code and committed to `contract/openapi.json` ([ADR 0013](adr/0013-api-contract.md)).
+All endpoints are under `/api/v1`. Every endpoint except `GET /adjusters` requires `X-Adjuster-Id`. The contract is generated from the code and committed to `contract/openapi.json` ([ADR 0013](adr/0013-api-contract.md)).
 
 ### Caseload
 
