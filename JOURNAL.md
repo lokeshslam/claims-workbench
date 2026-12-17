@@ -1043,7 +1043,7 @@ Another thing that helped was that it didn't always assume things would work. Be
 
 It also drafted the ADRs and the explanations for why we didn't choose certain alternatives. I could review and refine those rather than starting from scratch.
 
-The design session took 45 minutes, so design and build together took around 4 hours and 20 minutes. That is within the 5-hour limit, although we still went over the original 2–3 hour target. Tidying the journal (17:07–17:27) and writing this reflection came afterwards and took 20 mins.
+The design session took 45 minutes, so design and build together took around 4 hours and 20 minutes. That is within the 5-hour limit, although we still went over the original 2–3 hour target. Tidying the journal took 20 minutes (17:07–17:27). I wrote this reflection and my reasoning the next morning, which took about 15 minutes more.
 
 Looking back at the journal, there were a few other things that made the process efficient:
 
