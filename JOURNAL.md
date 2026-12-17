@@ -30,10 +30,12 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 ### 02. What "check policy coverage" means
 - **AI proposed:** show only / show plus warnings / automatic decision. It recommended warnings.
 - **I decided:** show plus warnings; the adjuster decides ([ADR 0002](docs/adr/0002-coverage-warnings.md)).
+- **Why (my reasoning):** I chose to show policy details with automatic warnings. Since this is an insurance claims process, I don't want the system making approval or rejection decisions automatically. Instead, it should highlight potential coverage issues, policy limits and excess amounts, giving the adjuster all the relevant information to make an informed decision. The goal is to help adjusters make better decisions, not replace their judgement.
 
 ### 03. Defining "potential" liability
 - **AI proposed:** worst case under the policy / gap to the latest estimate / both. It recommended worst case as the figure and the estimate gap as a warning.
 - **I decided:** as recommended ([ADR 0003](docs/adr/0003-liability-exposure.md)).
+- **Why (my reasoning):** I chose worst-case liability as the potential amount because it gives us a clear view of the maximum financial exposure for a claim, based on the policy limit, excess and amount already paid. The gap between the reserve and the latest repair estimate can be shown separately as a warning to highlight if the current reserve might be insufficient.
 
 ### 04. Currency
 - **AI proposed:** totals grouped per currency, never added together. Its examples used euros.
@@ -44,10 +46,12 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 ### 05. Repairer communication
 - **AI proposed:** log only / background sending with simulated replies / plus a separate repairer screen.
 - **I decided:** background sending with simulated replies ([ADR 0007](docs/adr/0007-repairer-messaging.md)).
+- **Why (my reasoning):** I chose background sending with simulated replies. In a real-world scenario, the repairer's system might be slow or temporarily unavailable, so I don't want the adjuster waiting for a response. Messages should be saved immediately and sent in the background, with clear delivery status and retry options if something fails. Simulated replies help demonstrate the complete communication flow. This gives us a realistic workflow while keeping the implementation simple and avoiding the need for an actual repairer system.
 
 ### 06. Claim lifecycle
 - **AI proposed:** Open → Under review ⇄ Awaiting info → Approved or Declined → Settled → Closed, with reopen, plus rules for Approved, Declined and reopen.
 - **I decided:** accepted as proposed ([ADR 0005](docs/adr/0005-claim-lifecycle.md)).
+- **Why (my reasoning):** The lifecycle proposed is going to cover most of the scenarios in a claim system, so we chose it.
 
 ### 07. Assessments
 - **AI proposed:** free-text note / structured assessment / structured plus authority limits.
@@ -57,28 +61,35 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 ### 08. Who is the adjuster
 - **AI proposed:** one built-in adjuster / adjuster picker / real sign-in.
 - **I decided:** adjuster picker ([ADR 0008](docs/adr/0008-adjuster-picker.md)).
+- **Why (my reasoning):** I chose the adjuster picker. Since this is a demo application, implementing a full authentication system would add unnecessary complexity. Instead, an adjuster picker with sample users lets us demonstrate individual caseloads and how different adjusters interact with the same claim. It also helps demonstrate concurrent editing and how the system handles conflicting updates. Real authentication can be integrated later using the company's existing login system when moving towards production.
 
 ### 09. One service or several
 - **AI proposed:** one service split into modules / several services / one unstructured service.
 - **I decided:** one service split into modules ([ADR 0009](docs/adr/0009-one-service-with-modules.md)).
+- **Why (my reasoning):** I chose the modular monolith because it gives us a good balance between simplicity and maintainability. Since modules like Claims and Assessments (which also handles payments) are closely connected, keeping them in one application makes it easier to maintain data consistency and handle related operations within a single database transaction. At the same time, separating the application into well-defined modules avoids tightly coupled code and makes future changes easier. I don't want to introduce microservices and their additional complexity before there is a real need. If required, we can later extract modules like Documents or Messaging into independent services.
 
 ### 10. Backend
 - **I decided:** Spring Boot over .NET ([ADR 0010](docs/adr/0010-spring-boot.md)).
+- **Why (my reasoning):** I chose Java with Spring Boot, mainly because Java is my primary development language, so I can focus more on solving the business problem rather than spending time getting familiar with a new technology. Spring Boot offers rapid development, auto-configuration, dependency injection, easy database integration, built-in security support and a mature ecosystem for building scalable applications.
 
 ### 11. Database
 - **I decided:** PostgreSQL in Docker, and I asked for the justification to be written down. Claude drafted it, plus answers to likely "why not X?" questions ([ADR 0011](docs/adr/0011-postgresql.md)).
+- **Why (my reasoning):** The justification is in [ADR 0011](docs/adr/0011-postgresql.md).
 
 ### 12. Frontend
 - **AI proposed:** React + TanStack Query / Angular / server-rendered pages.
 - **I decided:** React + TanStack Query ([ADR 0012](docs/adr/0012-react-tanstack-query.md)).
+- **Why (my reasoning):** I chose React with TypeScript because I'm already familiar with React, which helps me develop faster. React's component-based architecture promotes reusability, while TypeScript helps catch errors early and improves code maintainability.
 
 ### 13. API contract
 - **AI proposed:** contract first / code first with a committed contract file / no formal contract. It recommended against contract first because Java code generators may lag Spring Boot 4.2.
 - **I decided:** code first with a committed contract file ([ADR 0013](docs/adr/0013-api-contract.md)).
+- **Why (my reasoning):** I chose code first with a committed API contract. Since we're using Spring Boot, we can generate the OpenAPI specification directly from the backend code and commit it to the repository. This keeps the API contract visible and version-controlled, while the frontend can generate TypeScript types from the same specification. This approach reduces manual effort, avoids frontend-backend mismatches and keeps the contract changes transparent during code reviews.
 
 ### 14. UI components
 - **AI proposed:** plain CSS / Mantine / MUI.
 - **I decided:** Mantine ([ADR 0014](docs/adr/0014-mantine.md)).
+- **Why (my reasoning):** I chose Mantine because it provides ready-to-use components for tables, forms, dialogs, notifications and validation. This helps me build a clean, consistent and accessible UI without spending too much time on styling and basic components. It allows me to focus more on the actual business workflow rather than building UI components from scratch.
 
 ### 15. Design review
 - **AI did:** presented the design in five sections (architecture, data model, API, screens, testing and build order). I approved each one.
@@ -95,7 +106,7 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
   - Default caseload sort is longest-waiting first.
   - An unknown adjuster gets 401.
 - **I decided:** after reviewing them, keep all six.
-- **Time spent:** not visible in the commit times: the whole design was committed in one go at 13:33.
+- **Time spent:** about 45 min. The commit times don't show it, because the whole design was committed in one go at 13:33.
 
 ---
 
@@ -111,21 +122,21 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
   - Claude commits after I review each task.
   - Building on `main` is fine.
 
-### 17. Backend and local database (commit `c84806e`)
+### 17. Backend and local database (commit `8587e29`)
 - **AI did:**
   - Generated Spring Boot 4.2 on Java 25 with Spring Initializr.
   - Wrote the health test first. It failed (no database details in the health response), then passed after configuration.
   - Added Postgres 18 in Docker on port 5434.
 - **Correction:** the generated test database image was `postgres:latest`; pinned to `postgres:18-alpine` to match Docker Compose.
 
-### 18. Frontend shell (commit `d8c8bd9`)
+### 18. Frontend shell (commit `150326a`)
 - **AI did:**
   - React + Vite + Mantine + TanStack Query.
   - Tests use MSW as a fake backend; an unexpected request fails the test.
   - Header badge showing backend health, written test-first: 3 tests (up, reported down, unreachable).
 - **AI worry that turned out unfounded:** it expected MSW 3 and planned for possible changes. npm installed MSW 2.15 (and Vitest 4), probably the newest versions compatible with the rest, so the planned code worked as written.
 
-### 19. End-to-end check and README (commit `59a4c98`)
+### 19. End-to-end check and README (commit `369f1e0`)
 - **AI did:**
   - Ran database, backend and frontend together and confirmed the health check through the frontend's proxy.
   - Stopped the backend: the proxy returned 502, which the badge shows as "Backend unavailable".
@@ -136,7 +147,7 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 
 ## 2026-12-16: slice 2, foundations
 
-### 20. Slice 2 plan (commit `287d79a`)
+### 20. Slice 2 plan (commit `a03f8e6`)
 - **AI proposed:** 6 tasks and 6 decisions:
   1. `GET /adjusters` needs no header.
   2. A local run loads sample data automatically.
@@ -147,7 +158,7 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 - **AI checked before writing code:** that Spring 7 names status 422 `UNPROCESSABLE_CONTENT` (the old name is deprecated), and that Mantine 9 has a test mode.
 - **I decided:** confirmed all six decisions.
 
-### 21. Database schema (commit `039abaa`)
+### 21. Database schema (commit `af9c402`)
 - **AI did:**
   - All ten tables in one Flyway migration, with database-enforced rules:
     - exact money columns
@@ -156,33 +167,33 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
     - a unique message idempotency key
   - A shared `@IntegrationTest` annotation, so all integration tests reuse one Spring context and one Postgres container.
 
-### 22. Sample data (commit `cf5c0cc`)
+### 22. Sample data (commit `6d130b1`)
 - **AI did:**
   - 3 adjusters, 6 repairers and 25 claims across six markets, loaded only by the `local` profile.
   - Demo claim MC-2026-0012 has two estimates (₹62,000, then ₹85,000) against a ₹70,000 reserve.
   - Other claims cover each warning, and claim 14 has a failed message to the repairer that always fails.
   - A test loads the sample data the way a local run does, so a broken seed file fails the build.
 
-### 23. Money type (commit `c6e522d`)
+### 23. Money type (commit `a8144c7`)
 - **AI did:**
   - `Money` with exactly two decimals.
   - It rejects an amount like `10.005` instead of silently rounding, and refuses to combine different currencies.
   - 8 unit tests that run in 0.05 s with no Spring.
 
-### 24. Error format, adjusters API, `X-Adjuster-Id` (commit `f2a87d3`)
+### 24. Error format, adjusters API, `X-Adjuster-Id` (commit `f4d52b4`)
 - **AI did:**
   - Every error is RFC 9457 problem details with a `code`.
   - A missing, non-numeric or unknown adjuster gets 401 `UNKNOWN_ADJUSTER`.
   - Updated design.md for decision 1.
   - Backend at 21 tests.
 
-### 25. Frontend sends the chosen adjuster (commit `0a07ed0`)
+### 25. Frontend sends the chosen adjuster (commit `97335a9`)
 - **AI did:**
   - Chosen adjuster kept in `localStorage`, read with React's `useSyncExternalStore`; no global state library.
   - The API client adds `X-Adjuster-Id` once someone is chosen.
   - Ran the type check a task earlier than planned so test-file type errors would surface sooner.
 
-### 26. "Working as" picker (commit `99d32f5`)
+### 26. "Working as" picker (commit `d7d2f26`)
 - **AI mistake, caught by a failing test:**
   - The planned tests found the picker by its label, and failed with "Found multiple elements".
   - Root cause, from inspecting the failure output: Mantine gives both the input and its option list the label "Working as". The component itself was correct.
@@ -906,7 +917,7 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 
 ### 64. Clean-clone run-through
 - **Asked:** commit Task 1 and start Task 2.
-- **AI did:** followed the README word for word on a fresh copy of the committed repository (commit `efc41f9`).
+- **AI did:** followed the README word for word on a fresh copy of the committed repository (commit `6705dd5`).
   - **The copy:** cloned into a folder named `workbench-clean-clone`, so Docker treated it as its own project, with its database on port 5441 (the README's other-port instructions). My `claims-workbench` database kept running, untouched.
   - **My servers:** stopped for the run, and restarted afterwards.
   - **No `JAVA_HOME`:** the AI set none, as a reader following the README wouldn't. The `java` on the path is 25, so the README's steps work as written.
@@ -993,45 +1004,95 @@ A running log of how I used AI on this project: what I asked, what it proposed, 
 
 ---
 
-## Reflection: AI's effect on pace and quality (to write at the end)
+## 2026-12-16: review against the rubric
 
-- Where AI saved the most time: _…_
-  - _Compiled by the AI from the entries above:_
-    - **Plans with full code:** every slice plan was written with the code, the tests and the expected counts (entries 16, 20, 27, 36, 41, 47, 53, 59, 62).
-    - **New tests passing on the first run:** entries 34, 35, 38, 40, 45, 48, 50, 54, 56, 57, 58 and 60.
-    - **Test counts matching the plan's prediction:** every task in slices 7 and 8, and slice 6's backend tasks. Slice 6's frontend tasks ended with extra tests (entries 50 and 52).
-    - **Checks against the real app:** delivery and Retry (55), replies and revised estimates (56, 58), file uploads and Spring's own size limit (60).
-- Where AI was wrong, and how it was caught: _…_
-  - _Compiled by the AI from the entries above:_
-    - **Rules never discussed (15):** six rules added while writing the spec. Caught by your review; you kept all six.
-    - **Two picker elements (26):** the planned test found two elements for the picker's label. Caught by the failing test.
-    - **Generator needs TypeScript 5 (32):** `openapi-typescript` needs TypeScript 5. Caught when the install failed, and it blocked the task. Same entry: a `*/*` content type and an unstable `list` operation name, caught by reading the generated contract.
-    - **Newest versions without checking (34):** three times the AI planned with a package's newest version without checking it works here. Caught by npm installing an older version; the lesson was applied from entry 36 on.
-    - **The journal fell behind (28):** caught by you.
-    - **Wrong failure code predicted (38):** the plan said the tests would first fail with 405; they failed with 404. Caught by the test run.
-    - **A test that passed too early (39):** a not-found test passed before the endpoint existed. Caught by running the tests before writing code.
-    - **Age in the browser (47):** the first draft worked out a claim's age in the browser, against the design. Caught by the AI checking the draft against design.md.
-    - **Contract not regenerated (48):** the plan regenerated the contract one task too late. Caught by the contract test.
-    - **Lint warnings in planned code (50):** two, in the plan's own code. Caught by lint. Same entry: the plan assumed a back link that wasn't there, caught by reading the code.
-    - **A test assumption (52):** the strip test expected no "Declined" text anywhere on the page. Caught by the test run.
-    - **Task order and a type check (53):** a task-ordering problem and a TypeScript narrowing problem in the slice 7 plan. Caught by the AI's own review.
-    - **Retry and the sender's lookup (55):** after Retry, the sender's plain-SQL lookup couldn't see the change. Caught by a test.
-    - **Wrong role for the category select (59):** caught by checking the existing tests.
-    - **Contract fallback (60):** the upload contract needed the fallback. Caught by reading the contract.
-    - **Test-environment `Blob` (61):** the download test's reply used the test environment's `Blob`. Caught by the test run.
-- Where I overrode AI, and whether that was right in hindsight: _…_
-  - _Compiled by the AI from the entries above:_
-    - **Where you changed or rejected what the AI proposed:**
-      - **Scope (01):** your own requirement list and example flow instead of the AI's scope options.
-      - **Currency (04):** INR instead of the AI's default, plus Indian digit grouping.
-      - **The journal (28):** you caught it falling behind and set the rule of an entry per task.
-    - **Your choices among options the AI laid out:**
-      - **Assessments (07):** structured, without authority limits.
-      - **The contract generator (32):** run through `npx`.
-      - **Database connection (33):** Flyway connection retries.
-    - **Your calls on AI observations:**
-      - **Suggested payment (46):** only while Approved.
-      - **Back link (51):** added.
-      - **Over-limit reserve warning (52):** none.
-    - **Against the design's own cut rule (59):** documents were built instead of cut, despite the time estimate.
-- What I would do differently next time: _…_
+### 68. Evaluation against the rubric, and the reflection
+- **Asked:** evaluate the submission against the brief's rubric, then draft the Reflection.
+- **AI did:**
+  - Ran both test suites: backend 147 and frontend 63 passed, lint showed 0 warnings, and the build succeeded.
+  - Rated each rubric dimension from the README, the journal, the ADRs and the code. It flagged:
+    - the Reflection was still blank
+    - 14 entries accept a recommendation unchanged
+    - several decision entries have no reasoning
+    - the total time wasn't stated anywhere
+    - the README says the frontend has 59 tests; it has 63
+  - Drafted the Reflection from the entries above.
+- **I did:** gave the design session's length (45 min, which the commit times don't show) and rewrote the Reflection in my own words.
+- **AI checked my rewrite against the journal and corrected:**
+  - **Its own mistake:** its draft said the plans came to about 17,000 lines. That figure also counted the journal, design and ADRs; the plans alone are about 15,800.
+  - **Scope (entry 01):** the AI suggested how deep to build each part, not how to split the work into slices.
+  - **The journal (entry 28):** the AI didn't remind me; it said "review, journal, commit" at the end of each task, but only the commits happened.
+  - **Smaller points:** which slices' test counts matched the plan, how the Retry mistake is described, and what the total time includes.
+- **I added my reasoning** to entries 02, 03, 05, 06, 08, 09, 10, 12, 13 and 14, and pointed entry 11 to its ADR. The AI only fixed typos and tense, dropped the option letters (A, B) that only the design conversation used, and corrected one fact in entry 09: payments are part of the Assessments module, not a module of their own.
+- **Also updated:**
+  - the README's frontend test count (59 → 63)
+  - a time-spent line in the README
+  - the design time in entry 15
+
+---
+
+## Reflection: AI's effect on pace and quality
+
+### Where AI saved the most time
+
+The biggest time saving was during the actual build. The ten slices took around 3 hours and 35 minutes of commit time (13:33–17:07), which was roughly half of the 7 hours and 10 minutes estimated by AI across all ten slices. For example, slice 7 was estimated to take 75 minutes but was completed in 30.
+
+AI helped most with the parts that would normally take me the longest: setting up Spring Boot and React, creating entities and controllers, and writing the 210 tests. Most of the tests passed the first time the code was run.
+
+Another thing that helped was that it didn't always assume things would work. Before building on unfamiliar areas, it ran small experiments to check things like springdoc, Hibernate array mapping and how the test environment handled files (entries 27, 41, 59). This saved us from making plans based on assumptions that might have been wrong.
+
+It also drafted the ADRs and the explanations for why we didn't choose certain alternatives. I could review and refine those rather than starting from scratch.
+
+The design session took 45 minutes, so design and build together took around 4 hours and 20 minutes. That is within the 5-hour limit, although we still went over the original 2–3 hour target. Tidying the journal (17:07–17:27) and writing this reflection came afterwards and took 20 mins.
+
+Looking back at the journal, there were a few other things that made the process efficient:
+
+- Every slice had a plan covering the code, tests and expected test counts.
+- The predicted test counts were accurate for every task in slices 7 and 8, and for slice 6's backend tasks.
+- We also checked important parts against the running application, including delivery, Retry, replies, revised estimates and file uploads (entries 55, 56, 58, 60).
+
+### Where AI got things wrong and how we caught them
+
+The journal records 16 mistakes made by AI. Of these, tests, lint and contract checks caught 10, AI's own reviews caught another 4, and I caught 2 myself.
+
+This made one thing quite clear: the biggest safety net was the test-first approach, rather than relying on my ability to spot every issue by reading the code.
+
+The two mistakes I caught myself were particularly important. In the first case, AI added six domain rules to the specification without discussing them with me (entry 15). These included rules around reserve release, payment caps and the payable formula. I reviewed them and decided to keep all six, but they should have been discussed before being added.
+
+The second issue was with the journal (entry 28). AI ended every task saying "review, journal, commit", but only the commits happened, and the journal itself was falling behind. I had to catch this and make it clear that every task needed a corresponding journal entry.
+
+One of the more time-consuming mistakes was planning around the latest package versions without checking whether they would actually work in our environment (entries 32 and 34). This caused an installation issue and delayed a task because the generator had to be run separately. After that, AI started checking package versions and APIs before making plans, and the same problem did not happen again.
+
+Other issues were generally caught by tests, lint or AI's own reviews. These included incorrect test assumptions (entries 26, 52), a missing contract regeneration step (48), a TypeScript narrowing problem (53), an incorrect failure-code prediction (38) and a Retry case the plan had missed (55).
+
+### Where I overrode AI and whether those decisions were right
+
+I directly changed AI's suggestions three times: the initial scope, the currency choice and the way we maintained the journal (entries 01, 04, 28).
+
+Looking back, I think these were the right decisions.
+
+- **Scope:** I provided my own list of capabilities and the end-to-end workflow, while keeping AI's suggestion for how deep to build each part: the motor workflow in full, caseload and documents at a basic level. This worked well, and we managed to build all ten slices without cutting any functionality.
+- **Currency:** Choosing INR with Indian digit grouping made more sense for the intended users, who would be working with rupees regularly. Keeping totals separate by currency also avoided adding amounts in rupees and dirhams together.
+- **Journal:** I caught that the journal was falling behind and changed the approach to require an entry for every task. This made it much easier to track what had actually happened.
+
+There were also a few other decisions where I agreed with AI's recommendations after considering them.
+
+For example, limiting suggested payments to cases that were in the Approved state was the right choice (entry 46). It reduced the possibility of making a second or incorrect payment.
+
+I also decided to build the documents feature even though it went against the original cut rule (entry 59). It was estimated at 35 minutes but actually took only 16, so I think keeping it was worth it.
+
+One decision I would still like to reconsider is the choice not to show a warning when a reserve goes over the limit (entry 52). I'm not completely convinced that leaving this out was the right call, especially if users need to spot potential issues early.
+
+Another decision I might question is sharing the selected adjuster across browser tabs using localStorage (entry 36). Although it worked for the demo, it meant that demonstrating two adjusters required using a private window. I would probably look for a cleaner approach next time.
+
+### What I would do differently next time
+
+There are a few things I would change if I were doing this project again.
+
+- **Be stricter about the scope.** The original target was 2–3 hours, but the design session resulted in a scope that AI estimated would take around 4–5 hours. As the work progressed, the estimates kept growing. We had agreed on what could be cut, but I never enforced a hard stopping point. Next time, I would decide what absolutely needs to be built and stick to that limit.
+- **Keep the plans shorter.** The detailed plans came to around 15,800 lines, much of it code. They helped speed up development, but there was more than I could realistically review properly. Next time, I would prefer smaller, task-level plans and spend more time reviewing the actual changes.
+- **Challenge recommendations before accepting them.** I tended to accept most of AI's suggestions unless I had a strong reason not to. Next time, I would ask it to explain the drawbacks and alternatives as well, so that I am making a conscious decision rather than simply going with the first recommendation.
+- **Record my reasoning as I go.** Most of the explanations about why I made certain decisions were added after the build was finished. It would have been much more useful to write them down at the time, while the context was still fresh.
+- **Test the complete demo flow earlier.** I checked the end-to-end flow manually towards the end. Next time, I would write at least one browser test for the main demo journey much earlier, so that integration issues are picked up before the final stage.
+
+Overall, AI made a significant difference to how quickly I could build the application. But the experience also showed me that speed alone isn't enough. The quality came from combining AI's ability to generate and implement quickly with my own part in it: setting the scope, changing the currency, catching the six rules it added without asking, and keeping the journal current. I would use the same approach again, but with tighter scope control and more deliberate reviews.

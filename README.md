@@ -73,7 +73,7 @@ cd frontend && npm test
 
 At the end of the build:
 - **Backend:** 147 tests. Unit tests cover the rules: coverage warnings, exposure, the stage lifecycle, money, the suggested payment and the retry schedule. Integration tests run the API against a real Postgres.
-- **Frontend:** 59 tests of components and pages, with the API faked by MSW.
+- **Frontend:** 63 tests of components and pages, with the API faked by MSW.
 - **Checked by hand, not by automated tests:** the background sender's 2-second schedule, a browser's real file upload, and the whole demo flow in a browser (see [known gaps](#known-gaps-and-next-steps)).
 
 ## API contract
@@ -145,3 +145,5 @@ JOURNAL.md    AI Working Journal
 ## AI Working Journal
 
 [JOURNAL.md](JOURNAL.md) records, entry by entry, what was asked, what the AI proposed and did, what was decided and why, and where the AI was wrong and how that was caught. It ends with a reflection on AI's effect on pace and quality.
+
+**Time spent:** about 4 h 20 min on design (45 min) and build (3 h 35 min). The journal was finished afterwards.
